@@ -32,8 +32,11 @@ time, with no run active and the teacher present.
 | M1 Pro | 8 | 2.43 mm | 3.06 mm | 14 Dec 2026 |
 | Nova 2 | 8 | 2.90 mm | 4.70 mm | 14 Dec 2026 |
 
-These were the calibrations in use on the demonstration day, 16 Dec 2026. The calibrations, the taught
-heights and the park places belong to this cell. If a robot, the camera or a conveyor is moved, they must be made
+These were the calibrations in use on the demonstration day, 16 Dec 2026. Both mean errors are above the 2 mm
+target and below the 3 mm limit. All 8 crosses of each calibration lie at about one height: the procedure
+asks for two crosses on a box, which these calibrations do not have, and the console shows this as a warning.
+
+The calibrations, the taught heights and the park places belong to this cell. If a robot, the camera or a conveyor is moved, they must be made
 again.
 
 The full procedure on the console is in
