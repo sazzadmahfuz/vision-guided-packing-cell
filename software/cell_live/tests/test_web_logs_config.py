@@ -7,7 +7,7 @@ import shutil
 import pytest
 
 from cell_live.app import LiveApp
-from cell_live.config_store import LAB_FIELDS, ConfigStore, check_type, format_config
+from cell_live.config_store import LAB_FIELDS, V1_RUN_LOCK, ConfigStore, check_type, format_config
 from cell_live.live_config import DEFAULT_LIVE_CONFIG_PATH, load_live_config
 from cell_live.logs_api import list_logs
 from cell_live.tests.web_fakes import Served, context
@@ -94,7 +94,7 @@ def store_for(path):
 def test_config_lists_every_entry_and_marks_the_lab_fields(tmp_path):
     described = store_for(copied_config(tmp_path)).describe()
     editable = {f"{entry['section']}.{entry['key']}" for entry in described["entries"] if entry["editable"]}
-    assert editable == set(LAB_FIELDS)
+    assert editable == set(LAB_FIELDS) - set(V1_RUN_LOCK)  # the file names the V2 cell: the V1 lock is not a lab field there
     ip = next(entry for entry in described["entries"] if entry["key"] == "ip")
     assert ip["editable"] is False and ip["status"] == "VERIFIED"
     restart = next(entry for entry in described["entries"] if entry["key"] == "box_restart")

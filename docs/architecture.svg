@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- System architecture of the packing cell. Hand-written SVG: this file is its own editable source.
+     Every address, port and I/O channel is taken from software/cell_live/live_config.json. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="720" viewBox="0 0 1120 720"
+     font-family="Helvetica, Arial, sans-serif" role="img" aria-labelledby="title desc">
+  <title id="title">System architecture of the packing cell</title>
+  <desc id="desc">A Windows laptop runs the operator console and the cell backend. It talks to a Dobot Nova 2 and a
+    Dobot M1 Pro over Ethernet and reads an Intel RealSense D435 over USB 3. The conveyors, box sensors and suction
+    cups are wired to the robots' digital and analog I/O.</desc>
+  <defs>
+    <marker id="dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#222"/>
+    </marker>
+    <marker id="accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1d5fa6"/>
+    </marker>
+    <marker id="grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#777"/>
+    </marker>
+    <style>
+      .frame  { fill: none; stroke: #999; stroke-width: 1; }
+      .box    { fill: #fff; stroke: #333; stroke-width: 1.1; }
+      .hw     { fill: #fff; stroke: #333; stroke-width: 1.1; }
+      .head   { font-size: 11px; fill: #666; letter-spacing: 0.06em; }
+      .name   { font-size: 12.5px; font-weight: bold; fill: #1a1a1a; }
+      .info   { font-size: 10.5px; fill: #555; }
+      .io     { font-size: 10.5px; fill: #1d5fa6; }
+      .label  { font-size: 10.5px; fill: #222; }
+      .comm   { fill: none; stroke: #222; stroke-width: 1.6; }
+      .signal { fill: none; stroke: #1d5fa6; stroke-width: 1.2; }
+      .soft   { fill: none; stroke: #777; stroke-width: 1; stroke-dasharray: 4 3; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="720" fill="#fff"/>
+  <text x="20" y="28" font-size="16" font-weight="bold" fill="#1a1a1a">System architecture</text>
+
+  <!-- Column headings -->
+  <text class="head" x="20" y="52">OPERATOR LAPTOP · WINDOWS 11 · PYTHON 3.11+</text>
+  <text class="head" x="470" y="52">ROBOTS</text>
+  <text class="head" x="840" y="52">FIELD DEVICES ON ROBOT I/O</text>
+
+  <!-- Laptop -->
+  <rect class="frame" x="20" y="62" width="360" height="530" rx="6"/>
+
+  <rect class="box" x="40" y="88" width="320" height="52" rx="3"/>
+  <text class="name" x="52" y="108">CrossPoint desktop program</text>
+  <text class="info" x="52" y="126">cell_desktop · pywebview window · Windows installer</text>
+
+  <rect class="box" x="40" y="164" width="320" height="52" rx="3"/>
+  <text class="name" x="52" y="184">Operator console</text>
+  <text class="info" x="52" y="202">web UI · HTTP on 127.0.0.1:8765 · SOFTWARE STOP</text>
+
+  <rect class="box" x="40" y="240" width="320" height="66" rx="3"/>
+  <text class="name" x="52" y="260">Cell backend (cell_live)</text>
+  <text class="info" x="52" y="278">device checks · safety gate · box cycle</text>
+  <text class="info" x="52" y="294">run logs and step pictures (testing/)</text>
+
+  <rect class="box" x="40" y="335" width="152" height="56" rx="3"/>
+  <text class="name" x="52" y="355">Vision</text>
+  <text class="info" x="52" y="373">YOLO11n · box colour</text>
+
+  <rect class="box" x="208" y="335" width="152" height="56" rx="3"/>
+  <text class="name" x="220" y="355">3D calibration</text>
+  <text class="info" x="220" y="373">camera → each robot</text>
+
+  <rect class="box" x="40" y="415" width="320" height="46" rx="3"/>
+  <text class="name" x="52" y="434">Robot clients</text>
+  <text class="info" x="52" y="451">Dobot TCP/IP API · dashboard, motion, feedback</text>
+
+  <rect class="box" x="40" y="525" width="320" height="46" rx="3"/>
+  <text class="name" x="52" y="544">Camera source</text>
+  <text class="info" x="52" y="561">pyrealsense2 · colour and aligned depth</text>
+
+  <!-- Software relationships (dashed, arrow = uses) -->
+  <path class="soft" d="M200,140 V162" marker-end="url(#grey)"/>
+  <path class="soft" d="M200,216 V238" marker-start="url(#grey)" marker-end="url(#grey)"/>
+  <text class="info" x="208" y="231">REST API</text>
+  <path class="soft" d="M116,306 V333" marker-end="url(#grey)"/>
+  <path class="soft" d="M284,306 V333" marker-end="url(#grey)"/>
+  <path class="soft" d="M200,306 V413" marker-end="url(#grey)"/>
+  <path class="soft" d="M40,273 H30 V548 H38" marker-end="url(#grey)"/>
+
+  <!-- Ethernet -->
+  <path class="comm" d="M362,438 H425 V170 H468" marker-start="url(#dark)" marker-end="url(#dark)"/>
+  <path class="comm" d="M425,380 H468" marker-end="url(#dark)"/>
+  <text class="label" x="418" y="330" transform="rotate(-90 418 330)" text-anchor="middle">Ethernet · TCP/IP · 192.168.1.0/24</text>
+
+  <!-- USB 3 -->
+  <path class="comm" d="M468,548 H362" marker-end="url(#dark)"/>
+  <text class="label" x="415" y="540" text-anchor="middle">USB 3</text>
+
+  <!-- Nova 2 -->
+  <rect class="hw" x="470" y="70" width="230" height="205" rx="3"/>
+  <text class="name" x="482" y="92">Dobot Nova 2</text>
+  <text class="info" x="482" y="110">6-axis collaborative robot</text>
+  <text class="info" x="482" y="128">192.168.1.5 · controller V4</text>
+  <text class="info" x="482" y="146">TCP 29999 dashboard and motion</text>
+  <text class="info" x="482" y="164">TCP 30004 state feedback</text>
+  <text class="info" x="482" y="190">Puts the candies in the box.</text>
+  <text class="info" x="482" y="206">Its I/O runs the long conveyor and</text>
+  <text class="info" x="482" y="222">reads both box sensors.</text>
+
+  <!-- M1 Pro -->
+  <rect class="hw" x="470" y="300" width="230" height="160" rx="3"/>
+  <text class="name" x="482" y="322">Dobot M1 Pro</text>
+  <text class="info" x="482" y="340">SCARA robot · 192.168.1.6</text>
+  <text class="info" x="482" y="358">TCP 29999 dashboard</text>
+  <text class="info" x="482" y="376">TCP 30003 motion · 30004 feedback</text>
+  <text class="info" x="482" y="402">Puts the card in the box and</text>
+  <text class="info" x="482" y="418">closes it with the lid. Its I/O</text>
+  <text class="info" x="482" y="434">runs belts A and B.</text>
+
+  <!-- Camera -->
+  <rect class="hw" x="470" y="520" width="230" height="56" rx="3"/>
+  <text class="name" x="482" y="540">Intel RealSense D435</text>
+  <text class="info" x="482" y="558">colour and depth, 1280 × 720</text>
+  <text class="info" x="470" y="594">On a stand above the conveyors, looking down:</text>
+  <text class="info" x="470" y="609">it sees the pick areas and the box on the long conveyor.</text>
+
+  <!-- Field devices of the Nova 2 -->
+  <rect class="hw" x="840" y="72" width="250" height="40" rx="3"/>
+  <text class="name" x="852" y="88">Suction cup on the Nova 2</text>
+  <text class="io" x="852" y="104">tool DO1 suction · tool DO2 release</text>
+  <path class="signal" d="M700,92 H838" marker-end="url(#accent)"/>
+
+  <rect class="hw" x="840" y="127" width="250" height="40" rx="3"/>
+  <text class="name" x="852" y="143">Long conveyor (box and lid)</text>
+  <text class="io" x="852" y="159">DO3 run · DO4 direction · AO1 speed</text>
+  <path class="signal" d="M700,147 H838" marker-end="url(#accent)"/>
+
+  <rect class="hw" x="840" y="182" width="250" height="40" rx="3"/>
+  <text class="name" x="852" y="198">Box sensor at the Nova 2</text>
+  <text class="io" x="852" y="214">DI2</text>
+  <path class="signal" d="M840,202 H702" marker-end="url(#accent)"/>
+
+  <rect class="hw" x="840" y="232" width="250" height="40" rx="3"/>
+  <text class="name" x="852" y="248">Box sensor at the M1 Pro</text>
+  <text class="io" x="852" y="264">DI8 (wired to the Nova 2)</text>
+  <path class="signal" d="M840,252 H702" marker-end="url(#accent)"/>
+
+  <!-- Field devices of the M1 Pro -->
+  <rect class="hw" x="840" y="305" width="250" height="40" rx="3"/>
+  <text class="name" x="852" y="321">Suction cup on the M1 Pro</text>
+  <text class="io" x="852" y="337">DO1 vacuum · DO2 blow-off</text>
+  <path class="signal" d="M700,325 H838" marker-end="url(#accent)"/>
+
+  <rect class="hw" x="840" y="360" width="250" height="40" rx="3"/>
+  <text class="name" x="852" y="376">Belt A (candies)</text>
+  <text class="io" x="852" y="392">DO3 run · DO5 direction</text>
+  <path class="signal" d="M700,380 H838" marker-end="url(#accent)"/>
+
+  <rect class="hw" x="840" y="415" width="250" height="40" rx="3"/>
+  <text class="name" x="852" y="431">Belt B (cards)</text>
+  <text class="io" x="852" y="447">DO4 run · DO6 direction</text>
+  <path class="signal" d="M700,435 H838" marker-end="url(#accent)"/>
+
+  <!-- Legend -->
+  <line x1="20" y1="640" x2="1100" y2="640" stroke="#ddd" stroke-width="1"/>
+  <path class="comm" d="M20,668 H70" marker-end="url(#dark)"/>
+  <text class="label" x="80" y="672">Communication interface (Ethernet, USB); arrow: main data direction</text>
+  <path class="signal" d="M520,668 H570" marker-end="url(#accent)"/>
+  <text class="label" x="580" y="672">Wired I/O signal; arrow: signal direction</text>
+  <path class="soft" d="M20,696 H70" marker-end="url(#grey)"/>
+  <text class="label" x="80" y="700">Software relationship (uses)</text>
+  <text class="label" x="520" y="700">DO / DI / AO: digital output, digital input, analog output of the robot controller</text>
+</svg>

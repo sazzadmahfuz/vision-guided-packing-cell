@@ -10,6 +10,7 @@ import pytest
 from cell_live.checks import build_checks
 from cell_live.dobot_link import DobotLink
 from cell_live.live_config import LiveConfig, LiveConfigError, load_live_config
+from cell_live.tests.baseline import v1_cell_config
 from cell_live.poller import Poller
 from cell_live.server import make_server
 from cell_live.status import FAIL, OK, CheckResult, ComponentStatus
@@ -36,7 +37,7 @@ def test_fail_keeps_last_ok_and_clears_latency():
 
 
 def test_every_config_entry_has_a_source_and_status_and_nulls_are_confirm_or_not_used():
-    config = load_live_config()
+    config = v1_cell_config()
     for section, entries in config.raw.items():
         if section.startswith("_"):
             continue
@@ -53,11 +54,12 @@ def test_every_config_entry_has_a_source_and_status_and_nulls_are_confirm_or_not
 
 
 def test_all_components_are_built_and_a_crashing_check_becomes_fail():
-    config = load_live_config()
+    config = v1_cell_config()
     link = DobotLink("192.168.1.6", 29999, 30004, 0.5, connect=FakeRobot(failure="timeout").connect)
     ids = [check.id for check in build_checks(config, link)]
     assert ids == ["dobot_dashboard", "dobot_feedback", "object_belt_do3", "object_belt_dir", "object_belt_power", "camera",
-                   "vision_model", "calibration", "robodk", "box_belt_nano"]  # no box_belt_do: an operator takes the box
+                   "vision_model", "calibration", "robodk", "box_belt_nano", "nova_feedback",
+                   "nova_readiness"]  # no box_belt_do: an operator takes the box
 
     class Broken:
         id = name = "broken"

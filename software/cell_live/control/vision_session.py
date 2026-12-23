@@ -37,6 +37,7 @@ class VisionSession:
         self.bottom_edge_usable = False  # vision.bottom_edge_box_and_lid_usable
         self.lid_size_mm: Any = None  # vision.lid_apparent_size_mm: (long, short) side of the lid as the camera measures it
         self.view_correction: Any = None  # camera_view.view_correction: pixel of today -> the calibration's pixel
+        self.use_2d_calibration = True  # False on the V2 cell: homography.json belongs to the V1 cell's USB camera
         self.settings = copy.deepcopy(settings)
         self.settings["camera_index"] = camera_index
         self.frame_timeout_s = frame_timeout_s
@@ -67,7 +68,7 @@ class VisionSession:
             raise VisionUnavailable(str(error)) from error
         names = getattr(self.model, "names", {})
         self.classes = [names[key] for key in sorted(names)] if isinstance(names, dict) else list(names)
-        self.H = self.choton.vision_lib.load_homography()
+        self.H = self.choton.vision_lib.load_homography() if self.use_2d_calibration else None
         if self.view_correction is not None and self.H is not None:  # the camera turned after the calibration (camera_view.py)
             self.H = self.H @ self.choton.vision_lib.np.array(self.view_correction, dtype=float)
         try:
@@ -77,6 +78,10 @@ class VisionSession:
             raise VisionUnavailable(f"camera {self.settings['camera_index']} did not open: {error}") from error
         self._running = True
         threading.Thread(target=self._read_loop, name="vision-camera", daemon=True).start()
+
+    def source(self) -> Any:
+        """The open camera source (the depth stream asks it for its depth picture), or None."""
+        return self._source if self._running else None
 
     def stop(self) -> None:
         self._running = False
