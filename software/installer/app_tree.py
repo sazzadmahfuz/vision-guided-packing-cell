@@ -1,12 +1,11 @@
 """The loose program files of the installed CrossPoint: <dist>/CrossPoint/cell, a mirror of the repo's needed parts.
 
-  cell/software/cell_live, cell_sim, cell_desktop, third_party/dobot_api     without tests and caches
+  cell/software/cell_live, cell_desktop, third_party/dobot_api               without tests and caches
   cell/<every file or folder live_config.json names>                         a teammate's model, code, calibrations
   cell/<the files the console reads beside those>                            cell_desktop/shipped.py, COMPANIONS
   cell/<the modules a named .py file imports from its own folder>            cell_desktop/shipped.py, beside_modules
 
-Files are copied, never changed: a teammate's files stay as they are in the repo. cell_sim is shipped because
-cell_live imports it (hardware_config, drivers, v2_events). Standard library only.
+Files are copied, never changed: a teammate's files stay as they are in the repo. Standard library only.
 """
 
 from __future__ import annotations

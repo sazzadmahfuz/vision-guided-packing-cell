@@ -88,7 +88,6 @@ Two things the build does for reasons that are not plain to see:
     {app}\_internal\              its packages
     {app}\cell\                   for the program what the repo root is in development
         software\cell_live\       the console, without its tests
-        software\cell_sim\        needed by cell_live (it imports hardware_config, drivers, v2_events)
         software\cell_desktop\    the window
         software\third_party\dobot_api\
         vision\...                every file and folder live_config.json names (model, colour library,
@@ -143,7 +142,7 @@ backend.
 |---|---|---|
 | Settings, calibrations, models, teammates' files | the project folder | `{app}\cell` |
 | Run logs and the program's log | the project folder's `testing\` | `{app}\cell\testing` |
-| The console's code (`cell_live`, `cell_sim`, and `cell_desktop` when that branch has it) | the project folder's `software\` | `{app}\cell\software` |
+| The console's code (`cell_live` and `cell_desktop`) | the project folder's `software\` | `{app}\cell\software` |
 | Python and the packages | `{app}\_internal` | `{app}\_internal` |
 
 Which folder a start uses, in this order: `--root PATH` on the command line (for that start only), the linked

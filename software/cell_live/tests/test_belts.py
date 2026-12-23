@@ -4,13 +4,12 @@ import pytest
 
 from cell_live.control.belts import BoxBeltObserver, BoxRestart, BoxRestartNotSet, ObjectBeltDO3
 from cell_live.tests.control_fakes import FakeSession
-from cell_sim.interfaces import BeltDriver
 
 
-def test_object_belt_is_a_belt_driver_and_shows_the_commanded_state():
+def test_object_belt_starts_stops_and_shows_the_commanded_state():
     session = FakeSession()
     belt = ObjectBeltDO3(session, 3, 1)
-    assert isinstance(belt, BeltDriver) and belt.label == "DO3 commanded"
+    assert belt.label == "DO3 commanded" and not belt.is_running()
     belt.start()
     assert belt.is_running() and session.outputs[3] == 1
     belt.stop()

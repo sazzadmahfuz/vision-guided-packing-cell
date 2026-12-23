@@ -2,8 +2,7 @@
 
 from __future__ import annotations
 
-from cell_sim.drivers.dobot_connect_check import ROBOT_MODE_NAMES, on_channels
-from cell_sim.drivers.dobot_tcp_robot import parse_reply, reply_numbers
+from cell_live.dobot_protocol import ROBOT_MODE_NAMES, on_channels, parse_reply, reply_numbers
 
 from ..adapters.choton import AlarmTexts, parse_error_lists
 from ..dobot_link import DobotLink, RobotHeld, RobotUnreachable

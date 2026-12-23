@@ -15,7 +15,7 @@ from __future__ import annotations
 import time
 from typing import Any, Callable
 
-from cell_sim.drivers.dobot_tcp_robot import parse_reply
+from cell_live.dobot_protocol import parse_reply
 
 from .robot_client import ControlConnectionLost, ControlPolicy, ControlRefused, RobotRefused, client_classes
 from .states import StepFault

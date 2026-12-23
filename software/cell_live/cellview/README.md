@@ -10,7 +10,6 @@ Sources of a scene:
 |---|---|---|
 | `live` | the real cell, from the checks, the run and the camera | `LIVE: the real cell` |
 | `replay` | a recorded HARDWARE RUN log played again | `REPLAY of HARDWARE RUN <name>` |
-| `preview` | the box cycle model of `cell_sim` (`v2_cycle.py`) | `SIMULATION, assumed parameters: ...` |
 
 ## Frame
 

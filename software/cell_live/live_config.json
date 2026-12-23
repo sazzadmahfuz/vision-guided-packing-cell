@@ -2,12 +2,12 @@
   "_comment": "cell_live settings. Every entry has value, unit, source and status (VERIFIED, FROM PHOTO, ASSUMED, CONFIRM, or SETTING for a choice we made). Unknown values are null with status CONFIRM; a value that is deliberately not used is null with status SETTING. Relative paths are relative to the repo root.",
   "dobot": {
     "ip": {"value": "192.168.1.6", "unit": "IPv4 address", "source": "notebooks/week-03/Choton/code/config/settings.json robot.ip", "status": "VERIFIED"},
-    "dashboard_port": {"value": 29999, "unit": "TCP port", "source": "software/cell_sim/hardware.json dobot.dashboard_port", "status": "VERIFIED"},
-    "move_port": {"value": 30003, "unit": "TCP port (never opened by the live checks)", "source": "software/cell_sim/hardware.json dobot.move_port", "status": "VERIFIED"},
-    "feedback_port": {"value": 30004, "unit": "TCP port, 1440-byte packets", "source": "software/cell_sim/hardware.json dobot.feedback_port", "status": "VERIFIED"},
+    "dashboard_port": {"value": 29999, "unit": "TCP port", "source": "software/third_party/dobot_api/dobot_api.py DobotApi.__init__ (accepted ports)", "status": "VERIFIED"},
+    "move_port": {"value": 30003, "unit": "TCP port (never opened by the live checks)", "source": "software/third_party/dobot_api/dobot_api.py DobotApi.__init__ (accepted ports)", "status": "VERIFIED"},
+    "feedback_port": {"value": 30004, "unit": "TCP port, 1440-byte packets", "source": "software/third_party/dobot_api/dobot_api.py DobotApi.__init__; TCP-IP-4Axis-Python-main/main.py GetFeed", "status": "VERIFIED"},
     "api_path": {"value": "software/third_party/dobot_api/dobot_api.py", "unit": "file path", "source": "unmodified vendor copy, software/third_party/dobot_api/README.md", "status": "SETTING"},
     "alarm_files_dir": {"value": "vision/detection/files", "unit": "folder with Dobot's alarm_controller.json and alarm_servo.json", "source": "notebooks/week-03/Choton/code/files (Dobot's alarm lists, read only)", "status": "VERIFIED"},
-    "connect_timeout_s": {"value": 2.0, "unit": "s, per socket connect and read", "source": "software/cell_sim/hardware.json dobot.connect_timeout_s", "status": "SETTING"},
+    "connect_timeout_s": {"value": 2.0, "unit": "s, per socket connect and read", "source": "chosen so that a missing robot fails fast", "status": "SETTING"},
     "vacuum_do": {"value": 1, "unit": "digital output index", "source": "notebooks/week-03/Choton/code/config/settings.json robot.vacuum_do; code/README.md section 2", "status": "VERIFIED"},
     "blow_do": {"value": 2, "unit": "digital output index", "source": "notebooks/week-03/Choton/code/config/settings.json robot.blow_do; code/README.md section 2", "status": "VERIFIED"},
     "belt_do": {"value": 3, "unit": "digital output index, object belt start and stop: ENA of its TB6600 driver through a series resistor", "source": "photos of the station, 17 Nov: photo 3, notebooks/week-03/Rashmika/Readme.md section 2.6, handwritten DO list (DO3 start and stop); notebooks/week-03/Choton/code/config/settings.json robot.belt_do = 3", "status": "VERIFIED"},
@@ -91,8 +91,8 @@
     "poll_interval_s": {"value": 60.0, "unit": "s between calibration file checks", "source": "chosen for the live checks", "status": "SETTING"}
   },
   "robodk": {
-    "host": {"value": "localhost", "unit": "hostname", "source": "software/cell_sim/hardware.json robodk.host", "status": "VERIFIED"},
-    "port": {"value": 20500, "unit": "TCP port", "source": "software/cell_sim/hardware.json robodk.port", "status": "VERIFIED"},
+    "host": {"value": "localhost", "unit": "hostname", "source": "RoboDK runs on this PC", "status": "VERIFIED"},
+    "port": {"value": 20500, "unit": "TCP port", "source": "robodk 6.0.2, robodk/robolink.py Robolink.PORT_START", "status": "VERIFIED"},
     "poll_interval_s": {"value": 10.0, "unit": "s between RoboDK checks", "source": "chosen for the live checks", "status": "SETTING"}
   },
   "arduino": {

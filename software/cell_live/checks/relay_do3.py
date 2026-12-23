@@ -7,7 +7,7 @@ not proof that a belt runs (the belt driver and the motor are not observed).
 
 from __future__ import annotations
 
-from cell_sim.drivers.dobot_connect_check import on_channels
+from cell_live.dobot_protocol import on_channels
 
 from ..dobot_link import DobotLink
 from ..status import NOT_OBSERVABLE, OK, UNKNOWN, CheckResult
