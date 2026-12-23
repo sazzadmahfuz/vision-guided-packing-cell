@@ -1,4 +1,5 @@
-"""The pick area and the object belt's stop line, drawn on the console's camera picture.
+"""The pick area and the object belt's stop line (V1 cell) and the two pick areas of the V2 cell, drawn on the
+console's camera picture.
 
 The pick area is Choton's (yolo_lib._belt_zone: his calibration crosses + 20 mm, in robot X/Y),
 read and never changed. The stop line is control.feed_stop_y_mm (feed.py). cv2 is handed in by
@@ -11,7 +12,7 @@ from typing import Any, Callable
 
 AREA_BGR = (255, 160, 0)  # blue-ish, apart from Choton's class colours
 LINE_BGR = (0, 0, 255)  # red
-MARK_BGR = (0, 255, 255)  # yellow
+MARK_BGR = (255, 135, 159)  # iris, the console's attention colour (theme.css --warn-lamp #9f87ff); no yellow in the console
 LABEL_SCALE = 0.6
 
 
@@ -45,6 +46,17 @@ def draw_feed_guides(cv2: Any, picture: Any, to_pixel: Callable[[float, float], 
         cv2.line(picture, start, end, LINE_BGR, 3)
         cv2.putText(picture, f"stop line y = {stop_y_mm:g} mm", (min(start[0], end[0]) + 6, max(start[1], end[1]) - 8),
                     cv2.FONT_HERSHEY_SIMPLEX, LABEL_SCALE, LINE_BGR, 2)
+    return picture
+
+
+def draw_pick_zones(cv2: Any, picture: Any, zones: dict[str, tuple[float, float, float, float] | None]) -> Any:
+    """The V2 cell's pick areas (v2_cell.pick_zones, picture pixels): where its run waits for the candies and the card."""
+    for kind, zone in zones.items():
+        if zone is None:
+            continue
+        u_min, v_min, u_max, v_max = (int(round(edge)) for edge in zone)
+        cv2.rectangle(picture, (u_min, v_min), (u_max, v_max), AREA_BGR, 2)
+        cv2.putText(picture, f"{kind} area", (u_min + 6, v_min + 22), cv2.FONT_HERSHEY_SIMPLEX, LABEL_SCALE, AREA_BGR, 2)
     return picture
 
 

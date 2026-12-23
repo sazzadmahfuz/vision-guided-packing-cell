@@ -1,44 +1,62 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gift Box Packing Cell (HARDWARE)</title>
-  <link rel="icon" href="data:,">
+  <title>CrossPoint: Gift Box Packing Cell (HARDWARE)</title>
+  <link rel="icon" type="image/svg+xml" href="/web/assets/brand/crosspoint-icon.svg">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="/web/assets/fonts/atkinson-hyperlegible-next-latin-400-normal.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/web/assets/fonts/big-shoulders-display-latin-700-normal.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/web/assets/fonts/space-grotesk-latin-700-normal.woff2">
   <link rel="stylesheet" href="/web/css/theme.css">
   <link rel="stylesheet" href="/web/css/type.css">
   <link rel="stylesheet" href="/web/css/status.css">
   <link rel="stylesheet" href="/web/css/controls.css">
   <link rel="stylesheet" href="/web/css/layout.css">
+  <link rel="stylesheet" href="/web/css/shell.css">
   <link rel="stylesheet" href="/web/css/patchbay.css">
   <link rel="stylesheet" href="/web/css/screens.css">
   <link rel="stylesheet" href="/web/css/show.css">
+  <link rel="stylesheet" href="/web/css/cell.css">
+  <link rel="stylesheet" href="/web/css/calibration.css">
+  <link rel="stylesheet" href="/web/css/hand.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <span class="brand-mark" aria-hidden="true"></span>
-      <div>
-        <div class="brand-name">Gift Box Packing Cell</div>
-        <div class="brand-sub">HAMK Applied Robotics II</div>
+  <aside class="sidebar" aria-label="CrossPoint">
+    <div class="brand" title="CrossPoint: operator console of the gift box packing cell">
+      <img class="brand-mark" src="/web/assets/brand/crosspoint-mark.svg" alt="" width="30" height="30">
+      <div class="brand-words">
+        <div class="brand-name">Cross<b>Point</b></div>
+        <div class="brand-sub">Gift Box Packing Cell</div>
       </div>
     </div>
+    <nav id="nav" class="nav" aria-label="Screens">
+      <span class="nav-group">Cell</span>
+      <a href="#/overview" data-route="overview" title="Overview: every device and check of the cell">Overview</a>
+      <a href="#/show" data-route="show" title="Live: the cell's state and the live pictures, in large type">Live</a>
+      <a href="#/cell" data-route="cell" title="Cell: one picture of the whole cell, to scale: live, or a recorded run played again">Cell</a>
+      <span class="nav-group">Operate</span>
+      <a href="#/run" data-route="run" data-operator title="Run: checks, arm and start, pause and abort">Run</a>
+      <a href="#/vision" data-route="vision" title="Vision: what the camera sees and names">Vision</a>
+      <a href="#/calibration" data-route="calibration" data-operator title="Calibration: the camera calibrated to a robot, with its printed mark or tape crosses">Calibration</a>
+      <span class="nav-group">Records</span>
+      <a href="#/logs" data-route="logs" title="Logs: the run logs and what they say">Logs</a>
+      <a href="#/settings" data-route="settings" data-operator title="Settings: every value with its source and status">Settings</a>
+      <a href="#/help" data-route="help" title="Help: what each lamp and word means">Help</a>
+    </nav>
+    <div class="side-foot">
+      <button id="theme" class="side-key" type="button" data-icon="theme" title="Switch light or dark theme">Dark</button>
+      <button id="viewer" class="side-key" type="button" data-icon="viewer" title="Viewer mode hides Run and Settings in this window">Viewer</button>
+      <button id="second" class="side-key hidden" type="button" data-icon="second" title="Open a second window for the projector: Viewer mode on the Live screen">Projector window</button>
+      <button id="side" class="side-key" type="button" data-icon="side" title="Make the side bar narrow or wide">Collapse</button>
+      <div id="version" class="side-version mono" title="Program and version"></div>
+    </div>
+  </aside>
+  <header class="topbar">
     <span class="badge-hardware" title="This console shows and controls the real cell">HARDWARE</span>
     <span id="conn" class="conn" title="Connection to the cell_live backend">backend …</span>
     <span id="cycle" class="cycle-pill" title="State of the real run">run unknown</span>
-    <nav id="nav" class="nav">
-      <a href="#/overview" data-route="overview">Overview</a>
-      <a href="#/run" data-route="run" data-operator>Run</a>
-      <a href="#/vision" data-route="vision">Vision</a>
-      <a href="#/logs" data-route="logs">Logs</a>
-      <a href="#/settings" data-route="settings" data-operator>Settings</a>
-      <a href="#/help" data-route="help">Help</a>
-    </nav>
+    <span class="topbar-gap"></span>
     <span id="clock" class="clock mono" title="Time on this PC">--:--:--</span>
-    <button id="theme" class="ghost" type="button" title="Switch light or dark theme">Dark</button>
-    <button id="viewer" class="ghost" type="button" title="Viewer mode hides Run and Settings in this window">Viewer</button>
     <button id="stop" class="stop" type="button"
             title="Software stop only. The PHYSICAL EMERGENCY STOP comes first: press it whenever someone or something is at risk.">
       <span class="stop-word">SOFTWARE STOP</span>
@@ -46,7 +64,8 @@
     </button>
   </header>
   <aside id="rail" class="rail" aria-label="Component lamps"></aside>
-  <div id="lost" class="banner banner-fail hidden" role="alert">Backend connection lost: what you see is old (grey). Restart <span class="mono">python -m cell_live</span> or check this PC.</div>
+  <div id="lost" class="banner banner-fail hidden" role="alert">Backend connection lost: what you see is old (grey). Close CrossPoint and open it again (or restart <span class="mono">python -m cell_live</span>), or check this PC.</div>
+  <div id="restart" class="banner banner-warn hidden" role="alert"></div>
   <div id="message" class="toast hidden" role="status"></div>
   <main id="screen" class="screen-host"></main>
   <aside id="drawer" class="drawer hidden" aria-label="Component detail"></aside>

@@ -17,6 +17,7 @@ dobot_api sends. Decoding the 30004 packet uses dobot_api's MyType (needs numpy)
 from __future__ import annotations
 
 import errno
+import ipaddress
 import socket
 import threading
 import time
@@ -65,6 +66,7 @@ class DobotLink:
         timeout_s: float,
         load_api: Callable[[], Any] | None = None,
         connect: Callable[..., socket.socket] = socket.create_connection,
+        unreachable_hint: str = UNREACHABLE_HINT,  # what to check when no answer comes (default: the M1 Pro's network)
     ) -> None:
         self.ip = ip
         self.dashboard_port = dashboard_port
@@ -72,6 +74,7 @@ class DobotLink:
         self.timeout_s = timeout_s
         self.load_api = load_api
         self._connect = connect
+        self.unreachable_hint = unreachable_hint
         self._lock = threading.Lock()  # one conversation with the robot at a time
         self.last_packet: FeedbackPacket | None = None  # the last valid packet
         self.last_feedback_error: tuple[float, str] | None = None  # (time.monotonic(), why the last read failed)
@@ -156,6 +159,11 @@ class DobotLink:
     def packet_age_s(self) -> float | None:
         return None if self.last_packet is None else time.monotonic() - self.last_packet.received_at_s
 
+    def read_feedback_bytes(self) -> tuple[bytes, float]:
+        """One raw 1440-byte packet and the time it took in ms, for a robot whose packet this file does not decode
+        (the Nova 2, checks/nova.py). Read only."""
+        return self._read_packet_bytes()
+
     def _read_packet_bytes(self) -> tuple[bytes, float]:
         with self._lock:
             start_s = time.perf_counter()
@@ -181,11 +189,11 @@ class DobotLink:
         except ConnectionResetError as error:
             raise RobotHeld(f"{self.ip}:{port} reset the connection. {HELD_HINT} {HELD_IS_A_GUESS}") from error
         except (socket.timeout, TimeoutError) as error:
-            raise RobotUnreachable(f"no answer from {self.ip}:{port} within {self.timeout_s:g} s: {UNREACHABLE_HINT}") from error
+            raise RobotUnreachable(f"no answer from {self.ip}:{port} within {self.timeout_s:g} s: {self.unreachable_hint}") from error
         except OSError as error:
             if getattr(error, "errno", None) in (errno.ECONNREFUSED, 10061):
                 raise RobotHeld(f"{self.ip}:{port} refused the connection. {HELD_HINT} {HELD_IS_A_GUESS}") from error
-            raise RobotUnreachable(f"cannot reach {self.ip}:{port} ({error}): {UNREACHABLE_HINT}") from error
+            raise RobotUnreachable(f"cannot reach {self.ip}:{port} ({error}): {self.unreachable_hint}") from error
         connection.settimeout(self.timeout_s)
         return connection
 
@@ -216,11 +224,27 @@ def decode_feedback(api: Any, data: bytes) -> dict[str, Any]:
         "test_value_hex": hex(test_value),
         "robot_mode": int(info["robot_mode"][0]),
         "pose_xyzr": [round(float(v), 3) for v in info["tool_vector_actual"][0][:4]],
+        "joints_deg": [round(float(v), 2) for v in info["q_actual"][0][:4]],  # J2 below 0: the left-arm posture
         "digital_inputs": int(info["digital_input_bits"][0]) & 0xFFFFFFFFFFFFFFFF,
         "digital_outputs": int(info["digital_outputs"][0]) & 0xFFFFFFFFFFFFFFFF,
         "enable_status": int(info["EnableStatus"][0][0]),
         "error_status": int(info["ErrorStatus"][0][0]),
     }
+
+
+def local_ipv4_addresses(lookup: Callable[..., Any] | None = None,
+                         host_name: Callable[[], str] | None = None) -> list[str] | None:
+    """This PC's IPv4 addresses, sorted, from getaddrinfo(gethostname(), None, AF_INET); None when they cannot
+    be read. A name lookup only: this function opens no socket and connects to nothing. A result of loopback
+    addresses only (a Linux host name often maps to 127.0.1.1) says nothing about the network cards: None."""
+    lookup, host_name = lookup or socket.getaddrinfo, host_name or socket.gethostname
+    try:
+        addresses = sorted({ipaddress.IPv4Address(entry[4][0]) for entry in lookup(host_name(), None, socket.AF_INET)})
+    except (OSError, ValueError):  # gaierror is an OSError; UnicodeError and a malformed address are ValueErrors
+        return None
+    if not addresses or all(address.is_loopback for address in addresses):
+        return None
+    return [str(address) for address in addresses]
 
 
 def dobot_api_loader(api_path: Path) -> Callable[[], Any]:

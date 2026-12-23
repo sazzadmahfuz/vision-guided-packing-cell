@@ -17,13 +17,17 @@ export const TOPOLOGY = {
     { id: "belta", title: "Object belt", sub: "cards and candies, DTCB 25261249", ports: [] },
     { id: "uno", title: "Box belt controller", sub: "Arduino UNO R4 WiFi, sensor E18-D80NK", ports: [["box_belt_nano", "no link to this PC"]] },
     { id: "beltb", title: "Box belt", sub: "boxes and lids, DTCB-2418-0718", ports: [] },
-    { id: "cam", title: "USB camera", sub: "above the object belt", ports: [["camera", "video"]] },
+    { id: "cam", title: "Camera", sub: "above the object belt (camera.kind: USB or RealSense D435)", ports: [["camera", "video"]] },
+    { id: "nova", title: "Dobot Nova 2", sub: "second robot, planned for the small candies", ports: [["nova_feedback", "state (read only)"],
+      ["nova_readiness", "readiness for motion"]] },
   ],
   cables: [
     { id: "dobot_dashboard", from: ["pc"], to: ["dobot", "dobot_dashboard"] },
     { id: "dobot_feedback", from: ["pc"], to: ["dobot", "dobot_feedback"] },
     { id: "box_belt_nano", from: ["pc"], to: ["uno", "box_belt_nano"] },
     { id: "camera", from: ["pc"], to: ["cam", "camera"] },
+    { id: "nova_feedback", from: ["pc"], to: ["nova", "nova_feedback"] },
+    { id: "nova_readiness", from: ["pc"], to: ["nova", "nova_readiness"] },
     { id: "object_belt_do3", from: ["dobot", "object_belt_do3"], to: ["belta"] },
     { id: "object_belt_dir", from: ["dobot", "object_belt_dir"], to: ["belta"] },
     { id: "object_belt_power", from: ["dobot", "object_belt_power"], to: ["belta"] },
@@ -32,25 +36,66 @@ export const TOPOLOGY = {
   ],
   joint: null, // no Dobot output goes to the box belt: an operator takes the closed box (belts.box_restart = operator)
 };
+// The V2 cell (cell.layout names a V2 layout): the backend then builds the rows of checks/v2_build.py instead. Which
+// robot switches a conveyor or reads a sensor is a lab setting, so those cables come from the rows (data.robot):
+// a row whose robot is not set has a port and no cable.
+export const TOPOLOGY_V2 = {
+  nodes: [
+    { id: "pc", title: "This PC", sub: "runs cell_live", ports: [["backend", "console link"], ["robodk", "RoboDK"], ["vision_model", "vision model file"],
+      ["calib3d_m1", "3D calibration, M1 Pro"], ["calib3d_nova", "3D calibration, Nova 2"]] },
+    { id: "dobot", title: "Dobot M1 Pro", sub: "Robot B: card and lid", ports: [["dobot_dashboard", "dashboard"], ["dobot_feedback", "feedback"]] },
+    { id: "cam", title: "Camera", sub: "RealSense D435 above the three conveyors", ports: [["camera", "video"]] },
+    { id: "nova", title: "Dobot Nova 2", sub: "Robot A: the two candies", ports: [["nova_feedback", "state (read only)"], ["nova_readiness", "readiness for motion"]] },
+    { id: "beltb", title: "Belt B (cards)", sub: "beside the M1 Pro", ports: [["belt_b_run", "start and stop"], ["belt_b_dir", "direction"]] },
+    { id: "long", title: "Long conveyor", sub: "box and lid, two box sensors", ports: [["long_run", "start and stop"], ["long_dir", "direction"],
+      ["sensor_nova", "box sensor at the Nova 2"], ["sensor_m1", "box sensor at the M1 Pro"]] },
+    { id: "belta", title: "Belt A (candy)", sub: "beside the Nova 2", ports: [["belt_a_run", "start and stop"], ["belt_a_dir", "direction"]] },
+  ],
+  cables: [
+    { id: "dobot_dashboard", from: ["pc"], to: ["dobot", "dobot_dashboard"] },
+    { id: "dobot_feedback", from: ["pc"], to: ["dobot", "dobot_feedback"] },
+    { id: "camera", from: ["pc"], to: ["cam", "camera"] },
+    { id: "nova_feedback", from: ["pc"], to: ["nova", "nova_feedback"] },
+    { id: "nova_readiness", from: ["pc"], to: ["nova", "nova_readiness"] },
+  ],
+  owned: [["beltb", "belt_b_run"], ["beltb", "belt_b_dir"], ["long", "long_run"], ["long", "long_dir"], ["long", "sensor_nova"],
+    ["long", "sensor_m1"], ["belta", "belt_a_run"], ["belta", "belt_a_dir"]],
+  joint: null,
+};
+const ROBOT_NODE = { m1pro: "dobot", nova2: "nova" };
 const WORST = ["FAIL", "WARN", "UNKNOWN", "NOT_OBSERVABLE", "OK"]; // first = needs attention most
+export const topologyFor = (components) => (components.has("long_run") ? TOPOLOGY_V2 : TOPOLOGY);
 
 export function mountMap(host, onOpen) {
   const svg = document.createElementNS(SVG_NS, "svg");
   svg.setAttribute("class", "wires");
   svg.setAttribute("aria-hidden", "true");
+  let wiring = null; // the table that is shown: the V1 one or TOPOLOGY_V2
+  let drawnFor = "";
 
   function port(id, label, extra = "") {
     const link = id === "backend";
     return h(link ? "div" : "button", { class: `port${extra}`, "data-port": id, ...(link ? {} : { type: "button", onclick: () => onOpen(id) }) },
       lamp("UNKNOWN"), h("span", { class: "port-name" }, label), h("span", { class: "num port-ms" }));
   }
-  const nodes = TOPOLOGY.nodes.map((node) => h("section", { class: "node", "data-node": node.id },
-    h("header", {}, h("strong", {}, node.title), h("span", { class: "small muted" }, node.sub)),
-    ...node.ports.map(([id, label]) => port(id, label)),
-    node.ports.length ? null : h("div", { class: "conveyor", "aria-hidden": "true" })));
-  const joint = TOPOLOGY.joint ? h("div", { class: "joint-cell" }, port(TOPOLOGY.joint.id, TOPOLOGY.joint.label, " joint")) : null;
-  host.classList.add("map");
-  host.replaceChildren(svg, ...nodes, ...(joint ? [joint] : []));
+  function build() {
+    wiring = topologyFor(store.components);
+    const nodes = wiring.nodes.map((node) => h("section", { class: "node", "data-node": node.id },
+      h("header", {}, h("strong", {}, node.title), h("span", { class: "small muted" }, node.sub)),
+      ...node.ports.map(([id, label]) => port(id, label)),
+      node.ports.length ? null : h("div", { class: "conveyor", "aria-hidden": "true" })));
+    const joint = wiring.joint ? h("div", { class: "joint-cell" }, port(wiring.joint.id, wiring.joint.label, " joint")) : null;
+    host.classList.add("map");
+    host.classList.toggle("v2", wiring === TOPOLOGY_V2);
+    host.replaceChildren(svg, ...nodes, ...(joint ? [joint] : []));
+  }
+  // The cables whose robot the row itself names (V2): from that robot to the port of the row.
+  const owned = () => (wiring.owned || []).map(([node, id]) => {
+    const from = ROBOT_NODE[((store.components.get(id) || {}).data || {}).robot];
+    return from ? { id, from: [from], to: [node, id] } : null;
+  }).filter(Boolean);
+  const ownedKey = () => owned().map((cable) => `${cable.from[0]}>${cable.id}`).join(" ");
+  build();
 
   const find = (selector) => host.querySelector(selector);
   // A cable plugs into the edge of the node that holds the port, at the height of the port itself.
@@ -81,9 +126,11 @@ export function mountMap(host, onOpen) {
     const base = host.getBoundingClientRect();
     svg.setAttribute("width", Math.round(base.width));
     svg.setAttribute("height", Math.round(base.height));
-    const fromPc = TOPOLOGY.cables.filter((cable) => cable.from.length === 1);
+    const cables = [...wiring.cables, ...owned()];
+    drawnFor = ownedKey();
     const shapes = [];
-    for (const cable of TOPOLOGY.cables) {
+    for (const cable of cables) {
+      const fromPc = cables.filter((other) => other.from.length === 1 && other.from[0] === cable.from[0]); // they share that node's edge
       if (cable.neutral) {
         const a = spot(find(`[data-port="${cable.from[1]}"]`), "right");
         const b = spot(find(`[data-node="${cable.to[0]}"]`), "left");
@@ -97,13 +144,13 @@ export function mountMap(host, onOpen) {
       const d = `M${start[0]} ${start[1]} C${start[0] + k} ${start[1]}, ${end[0] - k} ${end[1]}, ${end[0]} ${end[1]}`;
       shapes.push(line("cable", d, { "data-cable": cable.id }), line("beam", d, { "data-cable": cable.id, pathLength: 100 }), plug(...start, cable.id), plug(...end, cable.id));
     }
-    if (!TOPOLOGY.joint) { svg.replaceChildren(...shapes); return; }
-    const top = find(`[data-node="${TOPOLOGY.joint.from}"]`).getBoundingClientRect();
-    const bottom = find(`[data-node="${TOPOLOGY.joint.to}"]`).getBoundingClientRect();
+    if (!wiring.joint) { svg.replaceChildren(...shapes); return; }
+    const top = find(`[data-node="${wiring.joint.from}"]`).getBoundingClientRect();
+    const bottom = find(`[data-node="${wiring.joint.to}"]`).getBoundingClientRect();
     const x = top.left - base.left + top.width * 0.5;
     const d = `M${x} ${top.bottom - base.top} L${x} ${bottom.top - base.top}`;
-    shapes.push(line("cable", d, { "data-cable": TOPOLOGY.joint.id }), line("beam", d, { "data-cable": TOPOLOGY.joint.id, pathLength: 100 }),
-      plug(x, top.bottom - base.top, TOPOLOGY.joint.id), plug(x, bottom.top - base.top, TOPOLOGY.joint.id));
+    shapes.push(line("cable", d, { "data-cable": wiring.joint.id }), line("beam", d, { "data-cable": wiring.joint.id, pathLength: 100 }),
+      plug(x, top.bottom - base.top, wiring.joint.id), plug(x, bottom.top - base.top, wiring.joint.id));
     svg.replaceChildren(...shapes);
   }
 
@@ -120,6 +167,7 @@ export function mountMap(host, onOpen) {
   }
 
   function refresh() {
+    if (topologyFor(store.components) !== wiring) { build(); draw(); } else if (ownedKey() !== drawnFor) draw();
     const seen = {};
     for (const el of host.querySelectorAll("[data-port]")) {
       const { state, stale, latency, title } = read(el.dataset.port);

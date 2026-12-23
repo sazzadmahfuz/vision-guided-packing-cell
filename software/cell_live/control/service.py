@@ -18,7 +18,8 @@ from ..live_config import REPO_ROOT
 from .arm_reach import arm_reach_from
 from .belts import BoxRestart, BoxRestartNotSet, ObjectBeltDO3
 from .cycle import RunController
-from .gate import NOT_FOR_A_RUN, ArmTokens, GateFacts, check
+from .cell_guard import check
+from .gate import NOT_FOR_A_RUN, ArmTokens, GateFacts
 from .idle_stop import outputs_off
 from .pictures import RunPictures, pictures_folder
 from .robot_session import RobotSession, SessionError, SessionValues

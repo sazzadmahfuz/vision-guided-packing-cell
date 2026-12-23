@@ -43,7 +43,8 @@ def describe_detections(objects: list[dict[str, Any]] | None) -> str:
 class RunLog:
     def __init__(self, out_dir: Path, speed_percent: int, teacher_approval: str, boxes: int,
                  hashed_files: dict[str, Path | None], clock: Callable[[], float] = time.monotonic,
-                 on_row: Callable[[dict[str, str]], None] | None = None) -> None:
+                 on_row: Callable[[dict[str, str]], None] | None = None, what: str = "") -> None:
+        """what: said in the first line instead of the speed (a V2 run: which cell, and that no arm moves)."""
         out_dir.mkdir(parents=True, exist_ok=True)
         stamp = time.strftime("%Y%m%d_%H%M%S")
         path = out_dir / f"{stamp}.csv"
@@ -59,7 +60,7 @@ class RunLog:
         self.state = ""
         self.events: list[dict[str, str]] = []
         hashes = ", ".join(f"{name}={file_sha256(file)}" for name, file in hashed_files.items())
-        banner = (f"# HARDWARE RUN; speed {speed_percent} %; boxes requested {boxes}; "
+        banner = (f"# HARDWARE RUN; {what or f'speed {speed_percent} %'}; boxes requested {boxes}; "
                   f"teacher approval: {teacher_approval}; sha256 {hashes}")
         self._file = open(path, "w", encoding="utf-8", newline="")
         self._file.write(banner + "\n")

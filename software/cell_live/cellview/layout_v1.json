@@ -1,0 +1,46 @@
+{
+  "_comment": "RAW layout of the V1 cell as built on 17 Nov 2026, in the M1 Pro base frame (mm, x away from the robot towards the belts, y to the robot's left). cellview/layout.py resolves it. A number that already lives elsewhere is not copied: {\"from_config\": \"section.key\"} reads live_config.json, {\"from_choton\": \"robot.key\"} reads Choton's config/settings.json and {\"from_calibration\": ...} reads the calibration file; the status and the source of what they read are carried over, and an element gets the weakest status of everything it uses. Every element needs status and source, its own or carried over. ASSUMED and CONFIRM are drawn as unmeasured. Sizes are [long side, short side, height]; an angle is the direction of the long side.",
+  "name": "v1",
+  "title": "V1 cell as built on 17 Nov 2026",
+  "frame": "M1 Pro base, mm",
+  "view_mm": {"x": [-120, 480], "y": [-420, 420]},
+  "robots": [
+    {"id": "m1pro", "name": "Dobot M1 Pro", "kind": "scara", "base_mm": [0, 0], "base_deg": 0, "links_mm": [{"from_config": "dobot.link1_mm"}, {"from_config": "dobot.link2_mm"}], "reach_mm": [{"from_config": "control.reach_min_mm"}, {"from_config": "control.reach_max_mm"}], "arm_side": {"from_config": "dobot.arm_side"}, "source": "the cell frame is this robot's base frame, so its base is (0, 0) by definition"}
+  ],
+  "conveyors": [
+    {"id": "object_belt", "name": "Object belt", "rect_mm": {"x": [150, 255], "y": [-260, 300]}, "flow_deg": -90, "carries": "cards and candies", "status": "ASSUMED", "source": "outline not measured; placed around the pick area (live_config.json control.pick_area_mm): in the HARDWARE RUN logs of 17 and 18 Nov the objects travel towards -y at x about 185 to 200 mm, and a lid lying on the box belt begins at x about 256 mm"},
+    {"id": "box_belt", "name": "Box belt", "rect_mm": {"x": [290, 430], "y": [-260, 300]}, "flow_deg": -90, "carries": "boxes and lids", "not_observable": "no link to this PC: an Arduino UNO runs the box belt on its own sensor", "status": "ASSUMED", "source": "outline not measured; placed around the box slot (Choton's settings.json robot.box_slots). Flow towards -y: live_config.json control.lid_grip_offset_max_mm names the side of the box at higher y its upstream side"}
+  ],
+  "sensors": [
+    {"id": "s1_box", "name": "Box sensor (E18-D80NK)", "at_mm": [440, 39], "not_observable": "not connected to this PC: the box belt's UNO reads it and sends nothing over USB", "status": "ASSUMED", "source": "position not measured; drawn at the far rail of the box belt beside the box slot. That the sensor exists and stops the box belt: notebooks/week-03/Rashmika/ArduinoCode/ArduinoCode.ino"}
+  ],
+  "zones": [
+    {"id": "pick_area", "name": "Pick area", "rect_mm": {"x": [{"from_config": "control.pick_area_mm.0"}, {"from_config": "control.pick_area_mm.1"}], "y": [{"from_config": "control.pick_area_mm.2"}, {"from_config": "control.pick_area_mm.3"}]}},
+    {"id": "feed_stop_line", "name": "Stop line", "line_mm": [[{"from_config": "control.pick_area_mm.0"}, {"from_config": "control.feed_stop_y_mm"}], [{"from_config": "control.pick_area_mm.1"}, {"from_config": "control.feed_stop_y_mm"}]]},
+    {"id": "box_slot", "name": "Box slot", "at_mm": {"from_choton": "robot.box_slots.0"}, "size_mm": [155, 120], "status": "FROM PHOTO", "source": "size [along x, along y]: the footprint of the lid, about 155 x 120 mm in the camera picture with its long side across the belts (live_config.json control.lid_grip_offset_max_mm and vision.lid_apparent_size_mm)"},
+    {"id": "calibration_mark", "name": "Calibration mark", "each_at_mm": {"from_calibration": "robot_points"}}
+  ],
+  "stations": {
+    "m1pro": {"park": {"from_choton": "robot.home", "take": 3}, "box": [{"from_choton": "robot.box_slots.0.0"}, {"from_choton": "robot.box_slots.0.1"}, {"from_choton": "robot.place_z"}]}
+  },
+  "camera": {"id": "camera", "name": "USB camera", "view_mm": {"from_calibration": "picture_corners"}, "height_mm": null, "height_status": "CONFIRM", "height_source": "the height of the camera above the belts is not measured"},
+  "items": {
+    "box": {"size_mm": [155, 120, 43], "status": "ASSUMED", "source": "footprint taken equal to the lid's (the lid fits over the box); the box itself is not measured", "height_status": "ASSUMED", "height_source": "not measured; the taught lid place height is 42.8 mm above the taught card pick height (Choton's settings.json robot.lid_place_z 105.1 and robot.pick_z 62.3), and the height of the box belt against the object belt is not measured"},
+    "lid": {"size_mm": [155, 120, 24], "status": "FROM PHOTO", "source": "about 155 x 120 mm in the camera picture (live_config.json control.lid_grip_offset_max_mm; vision.lid_apparent_size_mm gives 158 x 120 mm as the camera measures it)", "height_status": "ASSUMED", "height_source": "not measured; the taught lid pick height is 24.0 mm above the taught card pick height (Choton's settings.json robot.lid_pick_z 86.3 and robot.pick_z 62.3)"},
+    "card": {"size_mm": [125, 87, 1], "status": "VERIFIED", "source": "the team's test card, measured 125 x 87 mm (notebooks/week-02/Choton/Choton_Week2_Notebook.md; docs/hardware_facts.md, Test object sizes)", "height_status": "ASSUMED", "height_source": "thickness not measured; 1 mm for the drawing"},
+    "candy": {"size_mm": [150, 28, 10], "status": "VERIFIED", "source": "the team's 3D-printed test candy, measured 150 x 28 mm (notebooks/week-02/Choton/Choton_Week2_Notebook.md; docs/hardware_facts.md, Test object sizes); the real candies are not measured", "height_status": "ASSUMED", "height_source": "not measured; the taught candy pick height is 9.5 mm above the card's (Choton's settings.json robot.pick_z_by_type)"}
+  },
+  "io": [
+    {"id": "m1pro.vacuum", "device": "m1pro", "robot": "m1pro", "kind": "DO", "channel": {"from_config": "dobot.vacuum_do"}, "on_level": 1, "source": "level 1 = suction on: notebooks/week-03/Choton/code/robot_lib.py pick_and_place, and every HARDWARE RUN log of 17 and 18 Nov"},
+    {"id": "m1pro.blow_off", "device": "m1pro", "robot": "m1pro", "kind": "DO", "channel": {"from_config": "dobot.blow_do"}, "on_level": 1, "source": "level 1 = blow-off on: notebooks/week-03/Choton/code/robot_lib.py pick_and_place, and every HARDWARE RUN log of 17 and 18 Nov"},
+    {"id": "object_belt.run", "device": "object_belt", "robot": "m1pro", "kind": "DO", "check": "object_belt_do3", "channel": {"from_config": "dobot.belt_do"}, "on_level": {"from_config": "dobot.belt_on_value"}},
+    {"id": "object_belt.direction", "device": "object_belt", "robot": "m1pro", "kind": "DO", "check": "object_belt_dir", "channel": {"from_config": "dobot.belt_dir_do"}, "on_level": {"from_config": "dobot.belt_dir_forward_value"}},
+    {"id": "object_belt.enable", "device": "object_belt", "robot": "m1pro", "kind": "DO", "check": "object_belt_power", "channel": {"from_config": "dobot.belt_enable_do"}, "on_level": {"from_config": "dobot.belt_enable_on_value"}}
+  ],
+  "notes": [
+    "The pick area and the stop line are software settings of the run (live_config.json, status SETTING): exact, so they count as VERIFIED here.",
+    "The outlines of both belts and the place of the box sensor are not measured: they are drawn around the measured pick area and box slot.",
+    "The box belt and its sensor have no link to this PC, so the view never shows whether that belt runs.",
+    "The stations are taught points of the M1 Pro (Choton's settings.json); the view of the camera is on the belt plane."
+  ]
+}

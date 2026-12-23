@@ -16,6 +16,7 @@ from cell_live.control.robot_client import ControlRefused
 from cell_live.control.robot_session import RobotSession, SessionError, SessionValues
 from cell_live.dobot_link import DobotLink
 from cell_live.live_config import DEFAULT_LIVE_CONFIG_PATH, LiveConfig, LiveConfigError, load_live_config
+from cell_live.tests.baseline import v1_cell_config
 from cell_live.status import FAIL, NOT_OBSERVABLE, OK, WARN
 from cell_live.tests.control_fakes import (
     CHOTON, FakeClock, FakeNet, FakeSession, FakeVision, choton_settings, objects_come_with_the_belt, wait_for,
@@ -24,7 +25,7 @@ from cell_live.tests.fakes import DOBOT_API, FakeRobot, feedback_bytes
 from cell_live.tests.test_gate import config_with, has, problems
 from cell_live.tests.test_runlog_and_api import ROBOT_OK, lab_config, service
 
-CONFIG = load_live_config()
+CONFIG = v1_cell_config()  # the wiring of 17 Nov is the V1 cell's
 NEW_LEVELS = ("dobot.belt_dir_forward_value", "dobot.belt_enable_on_value")
 
 
@@ -63,8 +64,12 @@ def test_null_may_mean_not_used_but_never_verified():
 
 @pytest.fixture
 def store(tmp_path):
+    """A copy of the settings with the V1 cell selected: these are the lab fields of the 17 Nov wiring, and on the
+    V2 cell three of them are locked (test_rewired_cell_lock.py)."""
     path = tmp_path / "live_config.json"
-    shutil.copy2(DEFAULT_LIVE_CONFIG_PATH, path)
+    raw = json.loads(DEFAULT_LIVE_CONFIG_PATH.read_text(encoding="utf-8"))
+    raw["cell"]["layout"]["value"] = "v1"
+    path.write_text(json.dumps(raw), encoding="utf-8")
     return ConfigStore(lambda: load_live_config(path)), path
 
 

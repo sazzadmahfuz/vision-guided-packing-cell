@@ -167,3 +167,38 @@ def test_a_new_start_stops_the_old_session_first():
     service.ensure_started(choton=object(), settings={"camera_index": 0})
     assert old_source.released and service.session.status()["running"]
     service.stop()
+
+
+def test_the_session_detects_with_the_model_the_consoles_settings_name(tmp_path):
+    """12 Dec 2026: the session loaded the model of Choton's code folder (week-03: the V1 model of 14 Nov) while the
+    Vision check read vision.model_path (his week 6 model) and said OK."""
+    from cell_live.adapters.choton import with_console_model
+
+    model = tmp_path / "best.pt"
+    model.write_bytes(b"model")
+    his = {"yolo": {"model": "models/best.pt", "conf": 0.5, "imgsz": 640}, "robot": {}}
+    used = with_console_model(his, model, 0.45)
+    assert used["yolo"] == {"model": str(model.resolve()), "conf": 0.45, "imgsz": 640}
+    assert with_console_model({"yolo": {"model": "models/best.pt"}}, tmp_path / "missing.pt")["yolo"]["model"] == "models/best.pt"  # no such file: his own
+    seen = {}
+
+    def session(choton, settings, *more):
+        seen.update(settings)
+        raise RuntimeError("no camera in this test")
+
+    vision_lib = type("VisionLib", (), {"load_settings": staticmethod(lambda: {"yolo": {"model": "models/best.pt", "conf": 0.45}})})
+    service = VisionService(CONFIG, load_choton=lambda folder: type("Choton", (), {"vision_lib": vision_lib}), make_vision=session)
+    service.ensure_started()
+    assert seen["yolo"]["model"] == str(CONFIG.path_value("vision", "model_path").resolve())
+
+
+def test_the_run_log_names_the_model_file_the_camera_detects_with(tmp_path):
+    from types import SimpleNamespace
+
+    from cell_live.adapters.choton import model_in_use
+
+    model = tmp_path / "best.pt"
+    model.write_bytes(b"model")
+    session = SimpleNamespace(settings={"yolo": {"model": str(model)}}, choton=SimpleNamespace(yolo_lib=SimpleNamespace(model_path=lambda settings: settings["yolo"]["model"])))
+    assert model_in_use(session) == f"the camera detects with the model {model.as_posix()} (sha256 9372c470eead)"
+    assert model_in_use(object()) == "the camera's model file is not known (AttributeError)"
