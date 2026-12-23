@@ -41,7 +41,7 @@ with one of these statuses:
 | `FROM PHOTO` | read from a photo of the cell |
 | `SETTING` | a choice, for example a speed, a time or a pick area |
 | `ASSUMED` | not measured |
-| `CONFIRM` | not known yet |
+| `CONFIRM` | not confirmed on the cell |
 
 The safety gate refuses a run while a channel, level or limit it needs is missing, `ASSUMED` or `CONFIRM`. The
 Settings screen edits the lab values: a save needs a new status and source, keeps the previous file as
