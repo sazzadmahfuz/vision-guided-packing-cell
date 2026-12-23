@@ -3,6 +3,9 @@
 import { loadRun, onChange, postJSON, serverNow, store } from "./api.js";
 import { ACTIVE, cycleStrip } from "./cycle.js";
 import { badge, confirmDialog, h, say } from "./ui.js";
+import { beltSwitches } from "./v2_belts.js";
+import { armsByHand } from "./v2_hand.js";
+import { speedControls } from "./v2_speeds.js";
 
 export function render(root) {
   const inputs = { speed: null, boxes: 1, handOnEstop: false, acceptOpenBox: false };
@@ -35,6 +38,11 @@ export function render(root) {
   const beltButton = h("button", { type: "button", class: "danger", onclick: () => act("belt-stop", "Stop object belt"),
     title: "Any time: during a run it pauses the run (belt off); otherwise DO3 and DO16 go to their off levels. The box belt stops only at its sensor." }, "Stop object belt");
   const actions = h("div", { class: "actions" }, pauseButton, resumeButton, skipButton, abortButton, clearButton, beltButton);
+  const belts = beltSwitches(); // the V2 cell's two small conveyors; hidden on the V1 cell, where beltButton is used
+  const hands = armsByHand(() => inputs.handOnEstop); // the V2 cell's arms by hand: Home and the jog pad, with the switch of the Run settings
+  const speeds = speedControls(() => { token = null; refreshGate(); }); // the V2 cell's three speeds: a new number needs a new Arm
+  const RESUME_V1 = resumeButton.title;
+  const RESUME_V2 = "After a step done by hand: goes on with the next step. After a problem: tries the same step again";
 
   for (const count of [1, 3, 5]) {
     boxButtons.append(h("button", { type: "button", onclick: () => { inputs.boxes = count; boxInput.value = count; drawControls(); } }, String(count)));
@@ -46,20 +54,25 @@ export function render(root) {
   armButton.addEventListener("click", arm);
   startButton.addEventListener("click", start);
 
+  // The V2 run moves no arm: it has no speed percent and no lid to leave off.
+  const speedField = h("div", { class: "field" }, h("label", { for: "speed" }, "Speed percent"), h("div", { class: "choice-row" }, speedInput, speedHint));
+  const openField = h("label", { class: "switch" }, openBox, h("span", {}, "Accept an open box", h("br"), h("span", { class: "muted small" }, "Only if the lid heights are not taught.")));
+  const settings = h("section", { class: "panel" }, h("h2", {}, "Run settings"),
+      speedField, speeds.el,
+      h("div", { class: "field" }, h("label", {}, "Boxes"), h("div", { class: "choice-row" }, boxButtons, boxInput)),
+      h("label", { class: "switch" }, estopBox, h("span", {}, h("strong", {}, "My hand is on the physical emergency stop"), h("br"),
+        h("span", { class: "muted small" }, "The SOFTWARE STOP is only a software stop."))),
+      openField,
+      h("div", { class: "arm-row" }, armButton, startButton, h("div", { class: "arm-time" }, tokenNote, drain)), armResult);
+
   root.append(
     h("div", { class: "screen-head" }, h("h1", {}, "Run"),
       h("span", { class: "muted" }, "Real robot: teacher present, hand on the physical emergency stop. Start only works after Arm passes the gate.")),
     strip.el,
     h("div", { class: "run-grid" },
       h("section", { class: "panel" }, h("h2", {}, "Safety gate"), h("p", { class: "small muted" }, "Checked by the backend, every 3 s."), gateNote, gateList),
-      h("section", { class: "panel" }, h("h2", {}, "Run settings"),
-        h("div", { class: "field" }, h("label", { for: "speed" }, "Speed percent"), h("div", { class: "choice-row" }, speedInput, speedHint)),
-        h("div", { class: "field" }, h("label", {}, "Boxes"), h("div", { class: "choice-row" }, boxButtons, boxInput)),
-        h("label", { class: "switch" }, estopBox, h("span", {}, h("strong", {}, "My hand is on the physical emergency stop"), h("br"),
-          h("span", { class: "muted small" }, "The SOFTWARE STOP is only a software stop."))),
-        h("label", { class: "switch" }, openBox, h("span", {}, "Accept an open box", h("br"), h("span", { class: "muted small" }, "Only if the lid heights are not taught."))),
-        h("div", { class: "arm-row" }, armButton, startButton, h("div", { class: "arm-time" }, tokenNote, drain)), armResult),
-      h("section", { class: "panel" }, h("h2", {}, "Control"), actions, h("h2", {}, "Recent run events"), events)));
+      h("div", { class: "run-stack" }, settings, hands.el),
+      h("section", { class: "panel" }, h("h2", {}, "Control"), actions, belts.el, h("h2", {}, "Recent run events"), events)));
 
   function body() {
     return { hand_on_estop: inputs.handOnEstop, boxes: inputs.boxes, speed_percent: inputs.speed ?? undefined, accept_open_box: inputs.acceptOpenBox };
@@ -81,9 +94,10 @@ export function render(root) {
   }
 
   function drawGate() {
-    // What the camera shows of the box and the lid right now. It does not block Arm.
+    // What the cell reads right now: on the V1 cell the box and the lid in the picture, on the V2 cell the box sensors and
+    // the pick areas (the backend sends the title). It does not block Arm.
     const cell = ((gate && gate.cell) || []).map((part) => h("li", { class: `gate-item st-${part.ok ? "OK" : "WARN"}` }, h("span", { class: "gate-no" }),
-      h("div", {}, h("div", { class: "gate-title" }, badge(part.ok ? "OK" : "WARN"), h("strong", {}, `${part.name} in the camera picture now`)), h("div", { class: "why" }, part.words))));
+      h("div", {}, h("div", { class: "gate-title" }, badge(part.ok ? "OK" : "WARN"), h("strong", {}, part.title || `${part.name} in the camera picture now`)), h("div", { class: "why" }, part.words))));
     if (ACTIVE(store.run) || (gate && gate.active)) {
       gateNote.textContent = "A run is active: the gate was passed at Start.";
       gateNote.className = "muted";
@@ -101,6 +115,11 @@ export function render(root) {
   }
 
   function drawControls() {
+    const v2 = belts.update(); // the V2 cell: its own conveyor switches, and a run without speed percent or lid choice
+    for (const part of [beltButton, speedField, openField]) part.classList.toggle("hidden", v2);
+    speeds.update(gate, ACTIVE(store.run));
+    hands.update();
+    resumeButton.title = v2 ? RESUME_V2 : RESUME_V1;
     const max = gate ? gate.speed_percent_max : null;
     if (inputs.speed === null && gate && gate.speed_percent) { inputs.speed = gate.speed_percent; speedInput.value = gate.speed_percent; }
     if (max) speedInput.max = max;
@@ -197,5 +216,5 @@ export function render(root) {
     if (!ACTIVE(store.run) && gate && gate.active) refreshGate(); // the run just ended: ask the gate again now
     else drawGate();
   });
-  return () => { clearInterval(gateTimer); clearInterval(tick); stop(); };
+  return () => { clearInterval(gateTimer); clearInterval(tick); stop(); hands.stop(); };
 }

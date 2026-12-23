@@ -1,0 +1,134 @@
+{
+  "_comment": "SIMULATION, assumed parameters. Inputs of python -m cell_sim.two_robots: picks and lid time per box with the M1 Pro alone and with the M1 Pro and a Nova 2 at one box (looks, object belt runs, box wait and release are not counted). Timing only, no robot code. The M1 Pro pick and lid times are worked out from the CSV named in measured.csv (runs in measured.sets); every other number is ASSUMED or a SETTING with its reason, and the ASSUMED ones are swept in the output. Box: 1 card + 2 candies (team decision 2026-11-16, cell_sim/config.json items_per_box; log testing/live_runs/20261118_100236.csv: placed ['red candy', 'white card', 'red candy']). Who does what: the Nova 2 picks the two candies, the M1 Pro picks the card and puts on the lid (the teacher's request after V1, plan section 1 in notebooks/week-04/Sazzad/Sazzad_Week4_Notebook.md; still a question for the team, plan section 9).",
+  "measured": {
+    "csv": "software/cell_sim/measured_step_times.csv",
+    "source": "made by python -m cell_live.analysis.run_times from the HARDWARE RUN logs testing/live_runs/*.csv of 17 and 18 Nov 2026",
+    "unit": "s: mean of the picks_s values (one per pick and place, 0.1 s steps) and of lid_s of the listed runs, rounded to 0.01 s like cell_live.analysis.run_times.mean",
+    "status": "MEASURED",
+    "sets": {
+      "four_full_boxes": {
+        "runs": [
+          "20261117_220813",
+          "20261117_221031",
+          "20261117_221307",
+          "20261118_100236"
+        ],
+        "reason": "the 4 real full boxes (1 card + 2 candies, lid on), 12 picks; three of them at speed 80 %, one at 100 %"
+      },
+      "speed_100": {
+        "runs": [
+          "20261118_100236"
+        ],
+        "reason": "the only full box at speed_percent 100 in the CSV: one box, 3 picks (8.5, 8.6, 8.2 s) and lid_s 5.952; this is where the 8.43 s pick and 5.95 s lid at 100 % come from"
+      }
+    },
+    "left_out": {
+      "20261117_195652": "its log says done, but the lid step picked the filled box as the lid"
+    }
+  },
+  "parks": {
+    "over_box_slot": {
+      "pose_mm": [
+        349.6,
+        38.7,
+        174.1
+      ],
+      "status": "VERIFIED",
+      "source": "testing/live_runs/20261117_221307.csv: the first move of each pick (lines 36, 75, 114) and the last (lines 53, 92, 131) is MovL(349.6, 38.7, 174.1, r); the same holds for all 12 picks of the four_full_boxes runs (20261117_220813, 20261117_221031, 20261118_100236: 3 such moves per pick)",
+      "meaning": "today: every M1 Pro pick call begins with a move to above the box slot and ends there (lines 36 and 53). Between picks the arm leaves the box zone: in that run it moved home to look after picks 1 and 2 (lines 56 and 95) and went straight to the lid after pick 3 (line 135). Nothing asks whether the box zone is free before a pick call moves in (there is no lock), so a second robot cannot be let in safely: no two-robot cycle is possible with this park"
+    },
+    "clear_of_box": {
+      "pose_mm": null,
+      "status": "CONFIRM",
+      "reason": "a park pose clear of the box zone and of the Nova 2's way to the box; not chosen. Parking anywhere other than above the box slot changes the robot motion: it needs the user's request and the teacher's approval",
+      "candidate_pose_mm": [
+        197.6,
+        302.4,
+        189.7
+      ],
+      "candidate_source": "the home pose, where the M1 Pro looks between picks and waits while the closed box is taken away: MovL(197.6, 302.4, 189.7, -117.6) in testing/live_runs/20261117_221307.csv lines 56 and 95 (FEED_OBJECTS) and 152 (RELEASE_BOX). Taught and used in V1, but CONFIRM that it is clear of the Nova 2's way to the box. The rise plus the move there took 3.27 to 3.66 s at 80 % speed (see park_move_s)"
+    }
+  },
+  "nova_pick_s": {
+    "value": null,
+    "unit": "s per candy pick and place by the Nova 2; null = the same as the measured M1 Pro pick of the set",
+    "status": "ASSUMED",
+    "reason": "no Nova 2 motion has been run; its gripper and its place at the box are not decided",
+    "sweep": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14
+    ],
+    "sweep_note": "SETTING: 1 s steps from 6 to 14 s, around the measured M1 Pro picks (8.2 to 10.3 s in the four_full_boxes runs)"
+  },
+  "over_box_share": {
+    "value": 0.3,
+    "unit": "share (0 to 1) of one pick and place during which the arm is in the box zone",
+    "status": "ASSUMED",
+    "reason": "the logs only show the end times of Sync(), not where the arm is",
+    "sweep": [
+      0.2,
+      0.25,
+      0.3,
+      0.35,
+      0.4,
+      0.45,
+      0.5
+    ],
+    "sweep_note": "SETTING: steps of 0.05"
+  },
+  "handover_s": {
+    "value": 0.5,
+    "unit": "s from one robot leaving the box zone to the other robot being let in (signal and check)",
+    "status": "ASSUMED",
+    "reason": "no lock between the two robots exists yet, so there is nothing to time",
+    "sweep": [
+      0.0,
+      0.25,
+      0.5,
+      0.75,
+      1.0
+    ],
+    "sweep_note": "SETTING: steps of 0.25 s"
+  },
+  "park_move_s": {
+    "value": 1.0,
+    "unit": "s from above the box slot to the clear_of_box park pose (take_turns only)",
+    "status": "ASSUMED",
+    "reason": "no clear_of_box park is chosen, so its move is not timed. For comparison, the rise from the box plus the move to the home pose (197.6, 302.4, z 189.7 mm) took 3.27 s and 3.66 s at 80 % speed (testing/live_runs/20261117_221307.csv, 20.523 to 23.797 s and 61.000 to 64.662 s): a park as far away as home costs more than this sweep",
+    "sweep": [
+      0.5,
+      1.0,
+      1.5,
+      2.0
+    ],
+    "sweep_note": "SETTING: steps of 0.5 s"
+  },
+  "lid_step": {
+    "value": "whole lid step in the box zone, after the last item",
+    "status": "ASSUMED",
+    "reason": "in V1 the lid step starts only after the last item is in the box (testing/live_runs/20261117_221307.csv line 132: enter CLOSE_LID at 54.101 s, after the last pick) and it is one call; take_turns and both_at_once_not_allowed do the same. Support: the lid lies next to the box (line 133: lid at (341.9, 140.5) mm, box slot (349.6, 38.7) mm, about 102 mm apart). So lock_over_box does not split the lid"
+  },
+  "lock_exit": {
+    "value": "the move out of the box zone is inside over_box_share",
+    "status": "ASSUMED",
+    "reason": "with split pick calls the robot leaves the box zone at the end of its over-box share and waits clear of it, so lock_over_box adds no park_move_s; take_turns adds it because a whole pick call ends above the box slot. The waiting place is the clear_of_box pose, which is not chosen"
+  },
+  "lock_order": {
+    "value": [
+      "candy",
+      "card",
+      "candy",
+      "lid"
+    ],
+    "unit": "order in which the robots enter the box zone (lock_over_box); the lid comes last",
+    "status": "SETTING",
+    "reason": "a real controller runs one fixed order; this one is never slower than the other two possible orders (card first; both candies first) at every value of the swept grid, for both measured sets (cell_sim/tests/test_two_robots.py)"
+  }
+}

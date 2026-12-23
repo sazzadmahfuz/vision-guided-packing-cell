@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="130mm" height="94mm" viewBox="0 0 130 94">
+<rect x="0" y="0" width="130" height="94" fill="white"/>
+<rect x="35" y="8" width="60" height="60" fill="white" stroke="black" stroke-width="0.2" stroke-dasharray="1.5 1.5"/>
+<rect x="45" y="18" width="40" height="40" fill="black"/>
+<rect x="71.6667" y="24.6667" width="6.6667" height="6.6667" fill="white"/>
+<rect x="71.6667" y="31.3333" width="6.6667" height="6.6667" fill="white"/>
+<rect x="51.6667" y="38.0000" width="6.6667" height="6.6667" fill="white"/>
+<rect x="65.0000" y="38.0000" width="6.6667" height="6.6667" fill="white"/>
+<rect x="58.3333" y="44.6667" width="6.6667" height="6.6667" fill="white"/>
+<rect x="65.0000" y="44.6667" width="6.6667" height="6.6667" fill="white"/>
+<rect x="71.6667" y="44.6667" width="6.6667" height="6.6667" fill="white"/>
+<text x="65" y="75" font-family="Arial, sans-serif" font-size="3.2" text-anchor="middle">M1 Pro: tool mark, code 11, 40 mm wide. Cut on the dashed line.</text>
+<line x1="40" y1="84" x2="90" y2="84" stroke="black" stroke-width="0.3"/>
+<line x1="40" y1="82" x2="40" y2="86" stroke="black" stroke-width="0.3"/>
+<line x1="90" y1="82" x2="90" y2="86" stroke="black" stroke-width="0.3"/>
+<text x="65" y="90" font-family="Arial, sans-serif" font-size="3.2" text-anchor="middle">This line must measure 50 mm: print at 100 %, not fitted to the page.</text>
+</svg>

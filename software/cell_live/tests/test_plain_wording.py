@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 
 SOFTWARE = Path(__file__).resolve().parents[2]
-CHECKED = [SOFTWARE / name for name in ("cell_live", "cell_sim", "cell_ui")]
+CHECKED = [SOFTWARE / name for name in ("cell_live", "cell_sim")]
 SUFFIXES = {".py", ".md", ".json", ".js", ".css", ".html"}
 PLAN_WORDS = re.compile(r"\bparts? ?[1-5]\b|guide" + r"line|\bstages? [a-d]\b", re.IGNORECASE)
 

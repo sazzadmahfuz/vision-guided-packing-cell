@@ -4,8 +4,10 @@ Standard library only. Routes for the JSON endpoints are in api_routes.py.
 GET  /                           the operator console (web/index.html); /web/* its files
 GET  /api/stream                 Server-Sent Events: status, run, trace, heartbeat
 GET  /api/camera.mjpg            annotated camera frames, or 503 with the reason
-Run, config and vision-start POSTs are accepted from this PC only (127.0.0.1 / ::1), unless the
-backend was started with an explicit --host (then a warning is printed at start-up).
+GET  /api/depth.mjpg             the depth picture of a RealSense, or 503 with the reason
+GET  /api/calibration/picture.jpg   the picture frozen on the Calibration tab, or 404
+Run, config, vision-start, depth-snapshot and calibration POSTs are accepted from this PC only (127.0.0.1 / ::1),
+unless the backend was started with an explicit --host (then a warning is printed at start-up).
 """
 
 from __future__ import annotations
@@ -21,19 +23,21 @@ from types import SimpleNamespace
 from typing import Any
 from urllib.parse import urlsplit
 
-from . import api_routes
+from . import api_routes, calibration_routes
+from .control.depth_stream import depth_jpeg, depth_state
 from .poller import Poller
 from .status import now_s
 
 HEARTBEAT_S = 5.0
 WEB_DIR = Path(__file__).with_name("web")
 LOCAL_CLIENTS = ("127.0.0.1", "::1", "::ffff:127.0.0.1")
-CONTROL_PREFIXES = ("/api/run/", "/api/config", "/api/vision/start")
+CONTROL_PREFIXES = ("/api/run/", "/api/config", "/api/vision/start", "/api/depth/snapshot", "/api/calibration/")
 RUN_ACTIONS = api_routes.RUN_ACTIONS
 MIME = {".js": "text/javascript", ".css": "text/css", ".html": "text/html", ".svg": "image/svg+xml", ".md": "text/plain", ".woff2": "font/woff2"}
 
 
 def is_control_request(path: str) -> bool:
+    path = "/" + "/".join(api_routes._parts(path))  # read as the routes read it: /api//run/start is /api/run/start
     return any(path == prefix.rstrip("/") or path.startswith(prefix) for prefix in CONTROL_PREFIXES)
 
 
@@ -63,6 +67,10 @@ def make_handler(context: Any) -> type[BaseHTTPRequestHandler]:
                 self._stream()
             elif path == "/api/camera.mjpg":
                 self._camera()
+            elif path == "/api/depth.mjpg":
+                self._camera(depth=True)
+            elif path == calibration_routes.PICTURE_PATH:
+                self._frozen_picture()
             elif path == "/" or path.startswith("/web/"):
                 self._static(path)
             else:
@@ -111,6 +119,18 @@ def make_handler(context: Any) -> type[BaseHTTPRequestHandler]:
             self.end_headers()
             self.wfile.write(payload)
 
+        def _frozen_picture(self) -> None:
+            jpeg = calibration_routes.picture_jpeg(context)
+            if jpeg is None:
+                self._send_json({"error": "no frozen picture: press Freeze picture on the Calibration tab"}, HTTPStatus.NOT_FOUND)
+                return
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", "image/jpeg")
+            self.send_header("Content-Length", str(len(jpeg)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(jpeg)
+
         def _stream(self) -> None:
             self.send_response(HTTPStatus.OK)
             self.send_header("Content-Type", "text/event-stream")
@@ -126,7 +146,7 @@ def make_handler(context: Any) -> type[BaseHTTPRequestHandler]:
                         kind, event = subscriber.get(timeout=HEARTBEAT_S)
                         self._event(kind, event)
                     except queue.Empty:
-                        self._event("heartbeat", {"server_time": now_s()})
+                        self._event("heartbeat", {"server_time": now_s(), "restart_needed": restart_words(context)})
             except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
                 pass
             finally:
@@ -136,12 +156,14 @@ def make_handler(context: Any) -> type[BaseHTTPRequestHandler]:
             self.wfile.write(f"event: {kind}\ndata: {json.dumps(data, default=str)}\n\n".encode("utf-8"))
             self.wfile.flush()
 
-        def _camera(self) -> None:
+        def _camera(self, depth: bool = False) -> None:
             vision = getattr(context, "vision", None)
-            first = vision.jpeg() if vision is not None else None
+            grab = (lambda: depth_jpeg(vision)) if depth else getattr(vision, "jpeg", None)
+            first = grab() if vision is not None else None
             if first is None:
-                reason = vision.summary().get("reason") if vision is not None else "no vision service in this backend"
-                self._send_json({"error": f"no camera picture: {reason}"}, HTTPStatus.SERVICE_UNAVAILABLE)
+                reason = "no vision service in this backend" if vision is None else (
+                    depth_state(vision)["reason"] if depth else vision.summary().get("reason"))
+                self._send_json({"error": f"no {'depth' if depth else 'camera'} picture: {reason}"}, HTTPStatus.SERVICE_UNAVAILABLE)
                 return
             self.send_response(HTTPStatus.OK)
             self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=frame")
@@ -154,11 +176,25 @@ def make_handler(context: Any) -> type[BaseHTTPRequestHandler]:
                     self.wfile.write(frame + b"\r\n")
                     self.wfile.flush()
                     time.sleep(period_s)
-                    frame = vision.jpeg()
+                    frame = grab()
             except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
                 pass
 
     return Handler
+
+
+def restart_words(context: Any) -> str:
+    """'' or why the program has to be started again (LiveApp.restart_needed; other contexts have none)."""
+    asked = getattr(context, "restart_needed", None)
+    return asked() if callable(asked) else ""
+
+
+class OneConsoleServer(ThreadingHTTPServer):
+    """The standard server lets a second program listen on the same port on Windows. On 10 Dec 2026 two consoles ran at
+    once that way: both asked the M1 Pro's dashboard port, the robot serves one client, and every start was refused
+    with 'the robot closed port 29999'."""
+
+    allow_reuse_address = False
 
 
 def make_server(poller: Poller, host: str, port: int, unknowns: list[str] | None = None,
@@ -167,6 +203,6 @@ def make_server(poller: Poller, host: str, port: int, unknowns: list[str] | None
     if context is None:
         context = SimpleNamespace(poller=poller, run=run_service, vision=None, config_store=None, logs_dir=None,
                                   ports=None, unknowns=lambda: list(unknowns or []), allow_remote_control=False, reload=None)
-    server = ThreadingHTTPServer((host, port), make_handler(context))
+    server = OneConsoleServer((host, port), make_handler(context))
     server.daemon_threads = True
     return server

@@ -3,7 +3,8 @@
 ## Fonts (shipped in `fonts/`)
 
 The page loads no font from the internet. The seven `.woff2` files below are the Latin subset,
-taken from the `@fontsource` packages (version 5.3.0) of each family. Every family is licensed
+taken from the `@fontsource` packages of each family (Atkinson: version 5.3.0; Space Grotesk: 5.3.1,
+added 13 Dec 2026 with the CrossPoint look, in place of Big Shoulders Display). Every family is licensed
 under the SIL Open Font License 1.1. The full text and the copyright line of each family are in
 the `LICENSE-*.txt` file next to the fonts. Keep those files with the fonts when you copy them.
 
@@ -11,10 +12,17 @@ the `LICENSE-*.txt` file next to the fonts. Keep those files with the fonts when
 |---|---|---|---|
 | Atkinson Hyperlegible Next | 400, 600, 800 | all text | `fonts/LICENSE-Atkinson-Hyperlegible-Next.txt` |
 | Atkinson Hyperlegible Mono | 400, 700 | numbers, times, raw replies (tabular figures) | `fonts/LICENSE-Atkinson-Hyperlegible-Mono.txt` |
-| Big Shoulders Display | 700, 900 | titles and the run-state word only | `fonts/LICENSE-Big-Shoulders-Display.txt` |
+| Space Grotesk | 500, 700 | the name, titles and the run-state word only | `fonts/LICENSE-Space-Grotesk.txt` |
 
-The Big Shoulders licence file starts with the copyright line from the upstream project
-(`xotypeco/big_shoulders`). The `@fontsource` package only had a placeholder line there.
+The bold Space Grotesk file is also set inside the two logo files (`brand/crosspoint-logo*.svg`), so the
+name looks the same where the font is not installed; its licence allows that and travels with this folder.
+
+## Name, logo and icons (own work)
+
+The name CrossPoint, its mark (two angled arms around a box) and the application icon are drawn by
+`software/tools/brand.py` (`python -m tools.brand` writes `brand/` here and the `.ico` of the desktop
+program). The pictures in `icons/` (one per screen and side bar button) were drawn for this console as
+plain SVG paths. Nothing in either folder is taken from an icon set, a UI library or another product.
 
 The Latin subset has no arrows, ticks or round bullets. The lamps are drawn in CSS and the few
 arrows that appear in help text fall back to the system font.

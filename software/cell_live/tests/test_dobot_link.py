@@ -1,11 +1,12 @@
 """DobotLink: read-only allowlist, held vs unreachable, feedback decoding. Fake sockets only."""
 
 import ast
+import socket
 from pathlib import Path
 
 import pytest
 
-from cell_live.dobot_link import DobotLink, ReadOnlyViolation, RobotHeld, RobotUnreachable
+from cell_live.dobot_link import DobotLink, ReadOnlyViolation, RobotHeld, RobotUnreachable, local_ipv4_addresses
 from cell_live.tests.fakes import DOBOT_API, FakeRobot, feedback_bytes
 
 PACKAGE_DIR = Path(__file__).resolve().parents[1]
@@ -51,6 +52,35 @@ def test_held_by_another_program_is_told_apart_from_unreachable(failure, expecte
         assert "192.168.1.x" in message
 
 
+@pytest.mark.parametrize("failure", ["timeout", "no_route"])
+def test_a_link_can_carry_its_own_unreachable_hint(failure):
+    robot = FakeRobot(failure=failure)
+    link = DobotLink("192.168.5.1", 29999, 30004, 0.5, connect=robot.connect, unreachable_hint="check the Nova 2's cable")
+    with pytest.raises(RobotUnreachable) as error:
+        link.read_feedback_bytes()
+    assert str(error.value).endswith("check the Nova 2's cable") and "192.168.1.x" not in str(error.value)
+    assert robot.connects == [("192.168.5.1", 30004)] and robot.sent == []
+
+
+def _lookup(*addresses):
+    """A getaddrinfo stand-in: one entry per address, the shape the real one returns."""
+    def lookup(host, port, family):
+        assert (host, port, family) == ("cell-pc", None, socket.AF_INET)
+        return [(family, socket.SOCK_STREAM, 6, "", (address, 0)) for address in addresses]
+    return lookup
+
+
+def test_local_addresses_come_sorted_from_the_name_lookup_and_none_when_unreadable():
+    found = local_ipv4_addresses(_lookup("192.168.5.20", "10.0.0.7", "192.168.5.20", "9.1.2.3"), lambda: "cell-pc")
+    assert found == ["9.1.2.3", "10.0.0.7", "192.168.5.20"]  # by number, each once
+    assert local_ipv4_addresses(_lookup(), lambda: "cell-pc") is None
+    assert local_ipv4_addresses(_lookup("127.0.1.1"), lambda: "cell-pc") is None  # loopback says nothing about the cards
+
+    def fails(*args):
+        raise socket.gaierror(11001, "getaddrinfo failed")
+    assert local_ipv4_addresses(fails, lambda: "cell-pc") is None
+
+
 def test_a_port_that_connects_but_stays_silent_counts_as_held():
     with pytest.raises(RobotHeld, match="did not answer"):
         _link(FakeRobot(silent=True)).query("RobotMode()")
@@ -88,7 +118,7 @@ def test_core_files_use_only_the_standard_library_and_optional_packages_load_laz
     import sys
 
     allowed = set(sys.stdlib_module_names) | {"cell_sim", "cell_live"}
-    optional = {"cv2", "ultralytics", "serial", "numpy", "robodk"}
+    optional = {"cv2", "ultralytics", "serial", "numpy", "robodk", "pyrealsense2"}
     for path in _source_files():
         tree = ast.parse(path.read_text(encoding="utf-8"))
         for node in tree.body:  # module-level imports only
@@ -98,4 +128,4 @@ def test_core_files_use_only_the_standard_library_and_optional_packages_load_laz
                 assert name.split(".")[0] in allowed, f"{path.name} imports {name} at module level"
         lazy = {n.names[0].name.split(".")[0] if isinstance(n, ast.Import) else (n.module or "").split(".")[0]
                 for n in ast.walk(tree) if isinstance(n, (ast.Import, ast.ImportFrom))} & optional
-        assert path.parent.name == "checks" or not lazy, f"{path.name} imports {lazy}"
+        assert path.parent.name in ("checks", "adapters") or not lazy, f"{path.name} imports {lazy}"

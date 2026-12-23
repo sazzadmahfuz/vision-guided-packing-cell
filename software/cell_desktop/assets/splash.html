@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CrossPoint</title>
+<style>
+  /* The first thing the window shows, while the console's own parts start. No file is loaded from anywhere. */
+  html, body { height: 100%; margin: 0; background: #080b12; color: #e8ecf4; overflow: hidden;
+    font: 400 15px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+  body { display: grid; place-items: center; background:
+    radial-gradient(900px 480px at 50% 38%, rgba(61, 139, 255, 0.17), transparent 70%),
+    radial-gradient(700px 420px at 62% 60%, rgba(56, 211, 238, 0.07), transparent 70%), #080b12; }
+  main { display: grid; justify-items: center; gap: 18px; width: min(560px, 86vw); text-align: center; }
+  svg { width: 92px; height: 92px; filter: drop-shadow(0 14px 34px rgba(61, 139, 255, 0.3)); }
+  h1 { margin: 6px 0 0; font: 700 34px/1 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; letter-spacing: -0.02em; }
+  h1 span { color: #74b3ff; }
+  .sub { color: #8b95a7; margin: 0; }
+  .bar { width: 240px; height: 3px; margin-top: 14px; border-radius: 3px; background: #1b2230; overflow: hidden; }
+  .bar i { display: block; width: 38%; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #3d8bff, #38d3ee); animation: run 1.3s ease-in-out infinite; }
+  @keyframes run { from { transform: translateX(-110%); } to { transform: translateX(280%); } }
+  #status { min-height: 1.5em; color: #aab3c3; }
+  .failed .bar { display: none; }
+  .failed #status { color: #f2a0a6; white-space: pre-wrap; text-align: left; background: #151a24; border: 1px solid #2a3550;
+    border-radius: 10px; padding: 14px 16px; max-height: 40vh; overflow: auto; user-select: text; }
+  .failed h1::after { content: " could not start"; font-weight: 400; color: #8b95a7; }
+  footer { position: fixed; bottom: 18px; left: 0; right: 0; text-align: center; color: #5d6779; font-size: 12px; }
+  @media (prefers-reduced-motion: reduce) { .bar i { animation: none; width: 100%; opacity: 0.5; } }
+</style>
+</head>
+<body>
+<main id="box">
+  <svg viewBox="0 0 64 64" role="img" aria-label="CrossPoint"><path d="M22.81 22.81 L13.26 13.26" fill="none" stroke="#3d8bff" stroke-width="7.5" stroke-linecap="round"/><path d="M41.19 41.19 L50.74 50.74" fill="none" stroke="#3d8bff" stroke-width="7.5" stroke-linecap="round"/><path d="M22.81 41.19 L13.26 50.74" fill="none" stroke="#38d3ee" stroke-width="7.5" stroke-linecap="round"/><path d="M41.19 22.81 L50.74 13.26" fill="none" stroke="#38d3ee" stroke-width="7.5" stroke-linecap="round"/><circle cx="32" cy="32" r="6" fill="#f2f6ff"/></svg>
+  <h1>Cross<span>Point</span></h1>
+  <p class="sub">Operator console of the gift box packing cell</p>
+  <div class="bar"><i></i></div>
+  <div id="status">Starting the console's own parts …</div>
+</main>
+<footer id="version"></footer>
+<script>
+  // Called by the desktop program (cell_desktop): what is starting now, the version, or why nothing started.
+  function setStatus(text) { document.getElementById("status").textContent = text; }
+  function setVersion(text) { document.getElementById("version").textContent = text; }
+  function setError(text) { document.getElementById("box").classList.add("failed"); setStatus(text); }
+</script>
+</body>
+</html>
