@@ -11,9 +11,14 @@ the items and the lid, and one operator console on a laptop runs the cell.
 We developed this cell in the Applied Robotics Project II course at HAMK Häme University of Applied Sciences,
 autumn 2026.
 
-Team: Rashmika Ruwanpathirana ([@Rashmika-Dineth](https://github.com/Rashmika-Dineth)),
-Enamul Choton ([@enamulhqdk](https://github.com/enamulhqdk)) and
-Sazzad Ibna Mahfuz ([@sazzadmahfuz](https://github.com/sazzadmahfuz)).
+## Team
+
+| Name | GitHub |
+|---|---|
+| Rashmika Ruwanpathirana | [@Rashmika-Dineth](https://github.com/Rashmika-Dineth) |
+| Enamul Choton | [@enamulhqdk](https://github.com/enamulhqdk) |
+| Sazzad Ibna Mahfuz | [@sazzadmahfuz](https://github.com/sazzadmahfuz) |
+
 Supervisor: Leo Li, HAMK.
 
 ## System Architecture
