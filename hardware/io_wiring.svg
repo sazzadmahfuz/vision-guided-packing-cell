@@ -2,7 +2,7 @@
 <!-- I/O wiring of the packing cell. Hand-written SVG: this file is its own editable source.
      Channels and levels: software/cell_live/live_config.json (measured at the cell, 3 and 14 Dec 2026).
      Belt unit: after the team's wiring diagram, hardware/images/belt_unit_wiring.png.
-     Long conveyor interface: the team's lab notes of 25 to 27 Nov 2026. -->
+     Long conveyor interface: the team's lab notes of 25 to 27 Nov 2026 (no wiring diagram of that board exists). -->
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="790" viewBox="0 0 1120 790"
      font-family="Helvetica, Arial, sans-serif" role="img" aria-labelledby="title desc">
   <title id="title">I/O wiring of the packing cell</title>
@@ -68,8 +68,8 @@
   <!-- Long conveyor: interface board, controller, drive -->
   <rect class="dev" x="330" y="205" width="210" height="80" rx="3"/>
   <text class="name" x="342" y="225">Signal interface</text>
-  <text class="info" x="342" y="243">10 kΩ series resistors</text>
-  <text class="info" x="342" y="259">24 V → 5 V buck converter</text>
+  <text class="info" x="342" y="243">10 kΩ resistors</text>
+  <text class="info" x="342" y="259">24 V → 5 V converter (relays)</text>
   <text class="info" x="342" y="275">3D-printed enclosure</text>
   <path class="signal" d="M212,220 H328" marker-end="url(#sig)"/>
   <path class="signal" d="M212,245 H328" marker-end="url(#sig)"/>
@@ -100,6 +100,8 @@
   <path class="signal" d="M828,339 H213" marker-end="url(#sig)"/>
   <text class="lvl" x="226" y="299">1 = box present</text>
   <text class="lvl" x="226" y="334">1 = box present</text>
+
+  <text class="plbl" x="330" y="374">Signal interface from the team's lab notes of 25 to 27 Nov 2026. No wiring diagram of this board exists, so its inner paths are not drawn.</text>
 
   <!-- ===================== M1 Pro ===================== -->
   <line x1="20" y1="382" x2="1100" y2="382" stroke="#e2e2e2" stroke-width="1"/>

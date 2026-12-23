@@ -44,7 +44,7 @@ Nova 2's reach, pauses the run before anything moves. This happened in 5 of the 
 
 ## Box sensors
 
-<img src="images/calibration_nova2.jpg" width="330" align="right" alt="A box sensor on the long conveyor rail, in front of the Nova 2">
+<img src="images/calibration_nova2.jpg" width="330" alt="A box sensor on the long conveyor rail, in front of the Nova 2">
 
 **Function:** two sensors on the long conveyor rail, one at each robot. The long conveyor runs until the sensor at
 the next robot sees the box.
@@ -66,4 +66,3 @@ and went off without a box.
 - **Time limit:** if the sensor does not change within 3.0 s, the conveyor stops and the run pauses with a message
   saying what to check.
 
-<br clear="right">
