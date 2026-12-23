@@ -5,8 +5,8 @@
   `vision/detection/dobot_api.py` is the same file, beside the team's `robot_lib.py` that imports it.
 - **Do not edit.** Keeping the vendor file unmodified means the command strings are exactly the ones
   Dobot's own code builds.
-- **Loaded only by** `software/cell_sim/drivers/dobot_tcp_robot.py` (path set by
-  `dobot.api_path` in `software/cell_live/live_config.json` and `software/cell_sim/hardware.json`). It needs numpy and tkinter.
+- **Loaded only by** `software/cell_live/dobot_protocol.py` (path set by
+  `dobot.api_path` in `software/cell_live/live_config.json`). It needs numpy and tkinter.
 
 Quirks of this file (do not copy them into our code):
 - `DobotApi.__init__` connects in the constructor and accepts only ports 29999, 30003 and 30004.

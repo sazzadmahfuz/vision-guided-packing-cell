@@ -5,10 +5,10 @@ from __future__ import annotations
 import socket
 from types import SimpleNamespace
 
-from cell_sim.drivers.dobot_tcp_robot import load_dobot_api
-from cell_sim.hardware_config import dobot_settings, load_hardware_raw
+from cell_live.dobot_protocol import load_dobot_api
+from cell_live.live_config import REPO_ROOT
 
-DOBOT_API = load_dobot_api(dobot_settings(load_hardware_raw()).api_path)  # real MyType layout (numpy)
+DOBOT_API = load_dobot_api(REPO_ROOT / "software" / "third_party" / "dobot_api" / "dobot_api.py")  # real MyType layout (numpy)
 REPLIES = {
     "RobotMode()": "0,{4},RobotMode();",
     "GetErrorID()": "0,{[\n\t[],\n\t[],\n\t[],\n\t[],\n\t[],\n\t[]\n]\n},GetErrorID();",  # as seen 2026-11-12

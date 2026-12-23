@@ -29,7 +29,7 @@ PLAIN = ("torch", "cv2", "clr", "tkinter")
 EXCLUDED = ("polars", "_polars_runtime_32", "pandas", "onnxruntime", "onnx", "tensorflow", "tensorboard", "IPython",
             "pytest", "_pytest")
 # The loose program itself: never frozen into the exe, or two copies of it would exist.
-LOOSE_PACKAGES = ("cell_desktop", "cell_live", "cell_sim")
+LOOSE_PACKAGES = ("cell_desktop", "cell_live")
 # Their version is asked of the installed package's metadata (the self-test prints it).
 METADATA_OF = ("ultralytics", "torch", "torchvision", "numpy", "opencv-python", "pillow", "PyYAML", "pyserial",
                "pyrealsense2", "pywebview", "pythonnet", "matplotlib", "robodk")

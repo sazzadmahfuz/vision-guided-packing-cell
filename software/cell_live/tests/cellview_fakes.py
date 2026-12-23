@@ -1,9 +1,8 @@
 """Fixed values for the cellview tests, so that no test depends on what the lab writes into live_config.json or
 Choton's files later. No hardware, no socket.
 
-    python -m cell_live.tests.cellview_fakes      (from software/) writes the two fixture files of tests/data again:
+    python -m cell_live.tests.cellview_fakes      (from software/) writes the fixture file of tests/data again:
     cell_timeline_fixture.json   the timeline of the hand-written log run_log_fixture.csv, with the resolved V1 layout
-    cell_preview_fixture.json    the timeline of the normal box of the V2 cycle model (SIMULATION, assumed parameters)
 """
 
 from __future__ import annotations
@@ -16,15 +15,12 @@ from typing import Any
 from cell_live.analysis.run_times import read_rows
 from cell_live.cellview.arm import arm_from_layout
 from cell_live.cellview.layout import load_layout
-from cell_live.cellview.preview import timeline_from_v2
 from cell_live.cellview.replay import timeline_from_log
 from cell_live.live_config import LiveConfig, load_live_config
-from cell_sim.v2_cycle import load_v2_config, run_box
 
 DATA = Path(__file__).parent / "data"
 FIXTURE_LOG = DATA / "run_log_fixture.csv"  # written by hand in the format of a run log; TEST DATA, not a run of the cell
 TIMELINE_FIXTURE = DATA / "cell_timeline_fixture.json"
-PREVIEW_FIXTURE = DATA / "cell_preview_fixture.json"
 CALIBRATION = DATA / "homography_2026-11-12.json"  # Choton's 12 Nov file (copy)
 LIVE_RUNS = Path(__file__).resolve().parents[3] / "testing" / "live_runs"  # git-ignored: only on the lab laptop
 BELT_LEVELS = ("belt_on_value", "belt_dir_forward_value", "belt_enable_on_value")
@@ -68,16 +64,10 @@ def fixture_timeline(cell_layout: dict[str, Any] | None = None) -> dict[str, Any
     return timeline_from_log(cell_layout, FIXTURE_LOG.stem, banner, rows, arm_from_layout(cell_layout))
 
 
-def preview_timeline(cell_layout: dict[str, Any] | None = None, **box: Any) -> dict[str, Any]:
-    """One box of the V2 cycle model as a timeline (SIMULATION, assumed parameters); box: the arguments of run_box."""
-    return timeline_from_v2(cell_layout or layout("v2_draft"), run_box(load_v2_config(), **box))
-
-
 def write_fixtures() -> None:
-    """Both fixture files, with the layouts as they resolve from the files of the repo today."""
+    """The fixture file, with the layout as it resolves from the files of the repo today."""
     config = load_live_config()
-    for path, timeline in ((TIMELINE_FIXTURE, fixture_timeline(load_layout("v1", config))),
-                           (PREVIEW_FIXTURE, preview_timeline(load_layout("v2_draft", config)))):
+    for path, timeline in ((TIMELINE_FIXTURE, fixture_timeline(load_layout("v1", config))),):
         path.write_text(json.dumps(timeline, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
         print(f"{path.name}: {path.stat().st_size} bytes, {timeline['label']}")
 

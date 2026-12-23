@@ -1,4 +1,4 @@
-"""Load live_config.json. Same rules as cell_sim/hardware.json: value, unit, source, status."""
+"""Load live_config.json. Every entry is {value, unit, source, status} with a known status."""
 
 from __future__ import annotations
 
@@ -6,11 +6,32 @@ import json
 from pathlib import Path
 from typing import Any
 
-from cell_sim.hardware_config import ALLOWED_STATUS, HardwareConfigError, check_entries
 
 DEFAULT_LIVE_CONFIG_PATH = Path(__file__).with_name("live_config.json")
 REPO_ROOT = Path(__file__).resolve().parents[2]
 NULL_STATUS = ("CONFIRM", "SETTING")  # null: not known yet (CONFIRM) or deliberately not used (SETTING)
+ALLOWED_STATUS: tuple[str, ...] = ("VERIFIED", "FROM PHOTO", "ASSUMED", "CONFIRM", "SETTING")
+
+
+class HardwareConfigError(ValueError):
+    pass
+
+
+def check_entries(raw: dict[str, Any]) -> None:
+    """Every section entry must be {value, unit, source, status} with a known status."""
+    for section_name, section in raw.items():
+        if section_name.startswith("_"):
+            continue
+        if not isinstance(section, dict):
+            raise HardwareConfigError(f"section {section_name} must be an object")
+        for key, entry in section.items():
+            where = f"{section_name}.{key}"
+            if not isinstance(entry, dict) or set(entry) != {"value", "unit", "source", "status"}:
+                raise HardwareConfigError(f"{where} must have exactly value, unit, source and status")
+            if entry["status"] not in ALLOWED_STATUS:
+                raise HardwareConfigError(f"{where} status {entry['status']!r} not in {ALLOWED_STATUS}")
+            if not entry["source"]:
+                raise HardwareConfigError(f"{where} has no source")
 
 
 class LiveConfigError(ValueError):

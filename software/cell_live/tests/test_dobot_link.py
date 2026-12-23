@@ -117,7 +117,7 @@ def test_no_motion_or_output_command_appears_in_the_part1_source():
 def test_core_files_use_only_the_standard_library_and_optional_packages_load_lazily():
     import sys
 
-    allowed = set(sys.stdlib_module_names) | {"cell_sim", "cell_live"}
+    allowed = set(sys.stdlib_module_names) | {"cell_live"}
     optional = {"cv2", "ultralytics", "serial", "numpy", "robodk", "pyrealsense2"}
     for path in _source_files():
         tree = ast.parse(path.read_text(encoding="utf-8"))

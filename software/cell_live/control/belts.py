@@ -23,7 +23,7 @@ from .gate import BOX_RESTART_MODES
 
 
 class ObjectBeltDO3:
-    """Implements cell_sim's BeltDriver (name, start, stop, is_running)."""
+    """A belt switched by one robot output: name, start, stop, is_running."""
 
     name = "object belt"
     label = "DO3 commanded"  # the robot output, not proof that the belt moves
