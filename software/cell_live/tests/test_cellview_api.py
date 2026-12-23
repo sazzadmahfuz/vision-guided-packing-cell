@@ -116,13 +116,13 @@ def test_a_log_that_cannot_be_read_is_404(logs):
 
 def test_cellview_imports_neither_the_robot_link_nor_the_robot_session():
     sources = sorted(CELLVIEW.glob("*.py"))
-    assert {path.name for path in sources} >= {"api.py", "layout.py", "live_scene.py", "replay.py", "preview.py", "timeline.py", "arm.py"}
+    assert {path.name for path in sources} >= {"api.py", "layout.py", "live_scene.py", "replay.py", "timeline.py", "arm.py"}
     for path in sources:
         tree = ast.parse(path.read_text(encoding="utf-8"))
         imported = [alias.name for node in ast.walk(tree) if isinstance(node, ast.Import) for alias in node.names]
         imported += [f"{node.module or ''}.{alias.name}" for node in ast.walk(tree) if isinstance(node, ast.ImportFrom) for alias in node.names]
         assert not [name for name in imported if "dobot_link" in name or "robot_session" in name or name.split(".")[0] == "socket"], path.name
-    code = ("import sys, cell_live.cellview.api, cell_live.cellview.preview; "
+    code = ("import sys, cell_live.cellview.api; "
             "print(sorted(name for name in sys.modules if 'dobot_link' in name or 'robot_session' in name))")
     loaded = subprocess.run([sys.executable, "-c", code], cwd=SOFTWARE, capture_output=True, text=True, timeout=60)
     assert loaded.returncode == 0 and loaded.stdout.strip() == "[]", loaded.stderr  # nothing that opens a robot socket is loaded

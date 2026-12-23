@@ -1,7 +1,7 @@
 """The one owner of the Dobot sockets.
 
 Checks: only the commands in READ_ONLY_COMMANDS (RobotMode, GetErrorID, GetPose,
-shared with cell_sim's connect-check) can be sent; anything else is refused before a socket is
+in dobot_protocol.py) can be sent; anything else is refused before a socket is
 opened. Check sockets are opened per check and closed again, so DobotStudio or Choton's program
 can use the robot between checks.
 Control: open_control_socket() gives control/robot_session.py the persistent run
@@ -25,7 +25,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
-from cell_sim.drivers.dobot_connect_check import FEEDBACK_PACKET_BYTES, FEEDBACK_TEST_VALUE, READ_ONLY_COMMANDS
+from cell_live.dobot_protocol import FEEDBACK_PACKET_BYTES, FEEDBACK_TEST_VALUE, READ_ONLY_COMMANDS
 
 UNREACHABLE_HINT = "check the cable in LAN1, this PC on 192.168.1.x, and that the robot is powered"
 HELD_HINT = "another program (DobotStudio Pro or Choton's script) probably holds the port; close it and check again"
@@ -251,7 +251,7 @@ def dobot_api_loader(api_path: Path) -> Callable[[], Any]:
     """Lazy loader for dobot_api (needs numpy and tkinter); raises with the install command."""
 
     def load() -> Any:
-        from cell_sim.drivers.dobot_tcp_robot import DobotUnavailable, load_dobot_api
+        from cell_live.dobot_protocol import DobotUnavailable, load_dobot_api
 
         try:
             return load_dobot_api(api_path)

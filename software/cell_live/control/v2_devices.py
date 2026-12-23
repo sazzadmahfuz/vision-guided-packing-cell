@@ -16,7 +16,7 @@ import time
 from dataclasses import dataclass
 from typing import Any, Callable
 
-from cell_sim.drivers.dobot_tcp_robot import parse_reply
+from cell_live.dobot_protocol import parse_reply
 
 from ..checks.nova import PACKET_BYTES, TEST_VALUE, decode
 from ..v2_cell import CONVEYORS, ROBOTS

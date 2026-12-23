@@ -1,6 +1,6 @@
 """States, pause reasons and the hand steps of the V2 cycle. Standard library only.
 
-The names are the ones of the model (cell_sim/v2_events.py), so the Cell view and the screens show one cycle.
+The names are written into every run log and shown on the Cell view and the screens.
 PAUSED, FAULT, IDLE and BOX_DONE are the states of control/states.py: the run controller is shared.
 """
 
@@ -35,7 +35,7 @@ V2_STEPS: tuple[V2State, ...] = (
 )
 STAGES = ("conveyors", "m1_hover", "m1_card", "nova_hover", "nova_park")  # v2.run_stage: the box cycle, or one arm's hover test (no going down, no vacuum)
 
-# Pause reasons (shown to the operator and written to the run log); the words of cell_sim/v2_faults.py
+# Pause reasons (shown to the operator and written to the run log)
 BOX_NOT_AT_NOVA = "box did not reach the Nova 2"
 BOX_NOT_AT_M1 = "box did not reach the M1 Pro"
 CANDY_MISSING = "candy missing"

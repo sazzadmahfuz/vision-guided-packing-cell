@@ -15,7 +15,7 @@ import pytest
 
 TESTS = Path(__file__).resolve().parent
 CELL_SCENE = TESTS.parent / "web" / "js" / "cell_scene.js"
-FIXTURES = {"replay": TESTS / "data" / "cell_timeline_fixture.json", "preview": TESTS / "data" / "cell_preview_fixture.json"}
+FIXTURES = {"replay": TESTS / "data" / "cell_timeline_fixture.json"}
 SHARES = (0.0, 0.13, 0.31, 0.5, 0.77, 1.0)  # of duration_s: the 6 sample times of a fixture
 TOLERANCE = 1e-6
 SMALL_TIMES = (0.5, 1.0, 2.0, 3.0, 3.9, 4.0, 4.5, 5.0, 9.0)

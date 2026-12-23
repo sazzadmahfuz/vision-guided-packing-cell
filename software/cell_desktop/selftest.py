@@ -97,7 +97,7 @@ def check_loose_imports(config: Any, root: Path) -> dict[str, Any]:
 
 def check_teammate_code(config: Any) -> dict[str, Any]:
     from cell_live.adapters.choton import load_choton_modules
-    from cell_sim.drivers.dobot_tcp_robot import load_dobot_api
+    from cell_live.dobot_protocol import load_dobot_api
 
     loaded = {}
     choton = load_choton_modules(config.path_value("choton", "folder"))  # definitions only: his main() never runs

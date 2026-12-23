@@ -22,7 +22,7 @@ import socket
 import threading
 from typing import Any
 
-from cell_sim.drivers.dobot_tcp_robot import parse_reply
+from cell_live.dobot_protocol import parse_reply
 
 from ..v2_cell import is_v2
 from .gate import NOT_FOR_A_RUN
