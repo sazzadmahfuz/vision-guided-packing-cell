@@ -107,9 +107,9 @@ def test_the_loose_files_own_modules_and_the_camera_boards_are_left_out(tmp_path
     software = tmp_path / "software"
     code = tmp_path / "vision" / "code"
     (software / "cell_live" / "tests").mkdir(parents=True)
-    (software / "cell_sim").mkdir()
+    (software / "cell_desktop").mkdir()
     code.mkdir(parents=True)
-    (software / "cell_live" / "app.py").write_text("import json\nfrom cell_sim.x import y\nimport serial\n", encoding="utf-8")
+    (software / "cell_live" / "app.py").write_text("import json\nfrom cell_desktop.x import y\nimport serial\n", encoding="utf-8")
     (software / "cell_live" / "tests" / "test_x.py").write_text("import pytest\n", encoding="utf-8")
     (code / "yolo_lib.py").write_text("import vision_lib as vl\nimport cv2\n", encoding="utf-8")
     (code / "vision_lib.py").write_text("import numpy\n", encoding="utf-8")

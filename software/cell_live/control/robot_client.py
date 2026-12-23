@@ -19,7 +19,7 @@ import threading
 from dataclasses import dataclass, field
 from typing import Any, Callable
 
-from cell_sim.drivers.dobot_tcp_robot import parse_reply
+from cell_live.dobot_protocol import parse_reply
 
 DASHBOARD_COMMANDS = frozenset({
     "ClearError", "EnableRobot", "DisableRobot", "RobotMode", "GetErrorID", "GetPose", "SpeedFactor",

@@ -19,7 +19,7 @@ import threading
 import time
 from typing import Any, Callable
 
-from cell_sim.drivers.dobot_tcp_robot import parse_reply
+from cell_live.dobot_protocol import parse_reply
 
 from .idle_stop import _reply
 from .robot_client import ControlRefused

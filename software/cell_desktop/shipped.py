@@ -14,7 +14,7 @@ from typing import Any
 from . import loose_imports
 
 CELL_FOLDERS = ("vision", "software", "testing", "docs")  # what a path entry starts with
-SOFTWARE_TREES = ("cell_live", "cell_sim", "cell_desktop", "third_party/dobot_api")  # under software/, shipped whole
+SOFTWARE_TREES = ("cell_live", "cell_desktop", "third_party/dobot_api")  # under software/, shipped whole
 # Files the console reads beside a named one without a settings entry of their own (control/v2_clear.py: Choton's
 # taught box rims are in the settings.json beside the 3D calibration, else in config/ beside his colour library).
 COMPANIONS = {"v2.calib3d_nova_file": "settings.json", "v2.calib3d_m1_file": "settings.json",

@@ -19,8 +19,7 @@ import time
 from dataclasses import dataclass
 from typing import Any, Callable
 
-from cell_sim.drivers.dobot_connect_check import ROBOT_MODE_NAMES
-from cell_sim.drivers.dobot_tcp_robot import parse_reply
+from cell_live.dobot_protocol import ROBOT_MODE_NAMES, parse_reply
 
 from ..checks.nova import ROBOT_MODES, decode
 from ..status import FAIL, OK, WARN
