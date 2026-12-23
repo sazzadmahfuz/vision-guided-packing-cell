@@ -8,7 +8,9 @@ which come through each robot's own calibration ([calibration.md](calibration.md
 
 ## Dobot Nova 2
 
-<img src="images/nova2_picking_candy.jpg" width="300" align="right" alt="The Nova 2 lifts a candy from the end of belt A">
+<img src="images/nova2_picking_candy.jpg" width="300" alt="The Nova 2 lifts a candy from the end of belt A">
+
+*Frame from the demonstration video, 14 Dec 2026.*
 
 **Function:** picks the two candies from the end of belt A and puts them in the open box at the first stop.
 
@@ -23,13 +25,12 @@ which come through each robot's own calibration ([calibration.md](calibration.md
 | Park place | taught by joint angles, outside the camera's view of belt A and the box |
 | Before every move | the whole path is checked against the Nova 2's workspace box. If it does not fit, the step pauses before anything moves |
 
-*Photo: frame from the demonstration video, 14 Dec 2026.*
-
-<br clear="right">
 
 ## Dobot M1 Pro
 
-<img src="images/m1pro_placing_card.jpg" width="300" align="right" alt="The M1 Pro carries the card to the box">
+<img src="images/m1pro_placing_card.jpg" width="300" alt="The M1 Pro carries the card to the box">
+
+*Frame from the demonstration video, 14 Dec 2026.*
 
 **Function:** picks the card from the end of belt B and puts it in the box at the second stop. It then lifts the
 lid, which rides beside the box, and sets it on the box.
@@ -46,9 +47,6 @@ lid, which rides beside the box, and sets it on the box.
 | Lid heights | taught for each box colour (green, blue, pink, red). The camera reads the box colour and the matching heights are used |
 | Before every move | the whole path is checked against the M1 Pro's reach ring and its J1 range. If it does not fit, the step pauses before anything moves |
 
-*Photo: frame from the demonstration video, 14 Dec 2026.*
-
-<br clear="right">
 
 ## One pick and place
 

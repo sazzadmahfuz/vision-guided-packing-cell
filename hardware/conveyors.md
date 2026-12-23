@@ -12,12 +12,13 @@ box sensor. At the end it carries the closed box out.
 | | |
 |---|---|
 | Controlled by | Dobot Nova 2: DO3 run (1 = runs), DO4 direction (1 = forward), AO1 speed (1 V in a run, at most 5 V) |
-| Signal interface | 10 kΩ series resistors in a 3D-printed enclosure, and a 24 V → 5 V buck converter for the relay control signals. The conveyor's control inputs are PC817 optocouplers |
+| Signal interface | an intermediate board with 10 kΩ resistors in a 3D-printed enclosure, and a 24 V → 5 V buck converter for the relay control signals. The conveyor's control inputs are PC817 optocouplers |
 | Stops | box sensor at the Nova 2 (DI2), box sensor at the M1 Pro (DI8) |
 | Time limit | a box must reach the next sensor within 3.0 s, or the run pauses |
 
 The robot's I/O works at 24 V, while the conveyor's PC817 inputs take low-voltage control signals. The interface
-adapts the levels. It was tested with the Nova 2 for start/stop, direction and speed on 26 and 27 Nov 2026.
+adapts the levels. It was tested with the Nova 2 for start/stop, direction and speed on 26 and 27 Nov 2026. This
+description comes from the team's lab notes; no wiring diagram of the board exists.
 
 <p>
 <img src="images/long_conveyor_interface_test.jpg" width="330" alt="Long conveyor with its control box, wired to the Nova 2 for the interface test">
