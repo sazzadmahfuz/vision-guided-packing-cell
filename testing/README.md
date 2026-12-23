@@ -21,7 +21,9 @@ is one run with one box requested.
 The first line records the run, the teacher's approval for both robots and the SHA-256 of the settings file. The
 columns are `time_s` (seconds since the run started), `box`, `state` (the cycle step), `event`, `command` (sent to
 a robot, with its port), `reply`, `detections` and `fault`. The paths in the logs are those of the lab laptop;
-the pause and step pictures they name are not in this repository.
+the pause and step pictures they name are not in this repository. The settings hash is that of the file at the
+time of the run; `live_config.json` has changed since (its file paths now point into `vision/`), so it does not
+match the file in this repository.
 
 | Run | Result |
 |---|---|

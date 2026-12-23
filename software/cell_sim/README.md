@@ -20,12 +20,12 @@ optional RoboDK and Dobot APIs.
 From `software/`:
 
 ```powershell
-python -m cell_sim --cycles 5 --mode sim    # discrete-event simulation of one robot's pick-and-place cycle
+python -m cell_sim --cycles 5 --mode sim    # discrete-event simulation of a pick-and-place cycle
 python -m cell_sim connect-check --ip IP    # read-only connection check of a Dobot robot
-python -m cell_sim.two_robots               # pick and lid time per box with one and with two robots
+python -m cell_sim.two_robots               # pick and lid time per box for ways of sharing the box between arms
 ```
 
-The discrete-event simulation runs the cycle as a state machine with a belt, a box sensor, the camera and the
+The discrete-event simulation runs the cycle as a state machine with a belt, a box sensor, a camera and a
 robot behind interfaces (`interfaces/`). `--mode` selects the devices: `sim` (simulated, the default), `robodk`
 (a RoboDK station), `dobot-dry` (the Dobot command strings are printed, nothing is sent) or `dobot-real` (only its safety
 gate: it moves no robot; real runs are made by `cell_live`). All times and distances in `config.json` are
