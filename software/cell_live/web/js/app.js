@@ -1,11 +1,13 @@
-// The console shell: router, top bar, theme, Viewer mode (per window), SOFTWARE STOP.
+// The console shell: router, side bar, header, theme, Viewer mode (per window), SOFTWARE STOP.
 import { connectStream, loadComponents, loadRun, onChange, postJSON, store } from "./api.js";
 import { ACTIVE, STEP_LABELS } from "./cycle.js";
+import { mountDesktop } from "./desktop.js";
+import { replay } from "./fx.js";
 import { mountRail } from "./rail.js";
 import { confirmDialog, lamp, say } from "./ui.js";
 
-const SCREENS = ["overview", "run", "vision", "logs", "settings", "help", "show"];
-const OPERATOR_SCREENS = ["run", "settings"]; // hidden and locked in Viewer mode
+const SCREENS = ["overview", "run", "vision", "logs", "settings", "help", "show", "cell", "calibration"];
+const OPERATOR_SCREENS = ["run", "settings", "calibration"]; // hidden and locked in Viewer mode
 let current = { name: null, cleanup: null };
 
 // Viewer mode: this window only (sessionStorage), or ?viewer=1 for the projector window
@@ -40,7 +42,7 @@ async function toggleViewer() {
   route();
 }
 
-// Theme: remembered in this browser. Light (bench) is the default.
+// Theme: remembered in this window's storage. Dark (graphite) is the default.
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
   document.getElementById("theme").textContent = theme === "dark" ? "Light" : "Dark";
@@ -48,7 +50,20 @@ function applyTheme(theme) {
 }
 
 function savedTheme() {
-  try { return localStorage.getItem("theme") || "light"; } catch (error) { return "light"; }
+  const asked = new URLSearchParams(location.search).get("theme"); // ?theme=light for one window, e.g. a bright room
+  if (asked === "light" || asked === "dark") return asked;
+  try { return localStorage.getItem("theme") || "dark"; } catch (error) { return "dark"; }
+}
+
+// Side bar: wide or narrow. Without a choice it follows the window's width (css/shell.css); a choice is remembered.
+function toggleSide() {
+  const narrow = document.querySelector(".sidebar").getBoundingClientRect().width < 120;
+  document.documentElement.dataset.side = narrow ? "open" : "closed";
+  try { localStorage.setItem("side", document.documentElement.dataset.side); } catch (error) { /* not remembered */ }
+}
+
+function savedSide() {
+  try { return localStorage.getItem("side") || ""; } catch (error) { return ""; }
 }
 
 // Router: #/overview, #/run, ...
@@ -66,6 +81,7 @@ async function route() {
   for (const link of document.querySelectorAll("#nav a")) link.classList.toggle("active", link.dataset.route === name);
   const host = document.getElementById("screen");
   host.replaceChildren();
+  replay(host, "enter"); // the screen comes in once, on this choice
   const module = await import(`./${name}.js`);
   if (current.name === name) current.cleanup = module.render(host) || null;
   openDeepLinks();
@@ -81,12 +97,15 @@ function openDeepLinks() {
   }
 }
 
-// Top bar: the connection lamp and the run state
+// Header: the connection lamp and the run state
 function updateTopBar() {
   const conn = document.getElementById("conn");
   conn.className = `conn ${store.connected ? "up st-OK" : "down st-FAIL"}`;
   conn.replaceChildren(lamp(store.connected ? "OK" : "FAIL"), store.connected ? "backend" : "backend lost");
   document.getElementById("lost").classList.toggle("hidden", store.connected || !store.everConnected);
+  const restart = document.getElementById("restart");
+  restart.textContent = store.restartNeeded;
+  restart.classList.toggle("hidden", !store.restartNeeded || !store.connected);
   const run = store.run;
   const cycle = document.getElementById("cycle");
   const text = !run ? "run unknown" : run.state === "IDLE" ? "run IDLE" : `${STEP_LABELS[run.state] || run.state} ${run.box}/${run.boxes}`;
@@ -113,11 +132,14 @@ function tickClock() {
 function start() {
   applyTheme(savedTheme());
   applyViewer(viewerOn());
+  if (savedSide()) document.documentElement.dataset.side = savedSide();
+  document.getElementById("side").addEventListener("click", toggleSide);
+  mountDesktop();
   document.getElementById("theme").addEventListener("click", () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
   document.getElementById("viewer").addEventListener("click", toggleViewer);
   document.getElementById("stop").addEventListener("click", softwareStop);
   window.addEventListener("hashchange", route);
-  onChange((what) => { if (["connection", "run", "components"].includes(what)) updateTopBar(); });
+  onChange((what) => { if (["connection", "run", "components", "tick"].includes(what)) updateTopBar(); });
   connectStream();
   loadComponents().catch((error) => say(`No component list: ${error.message}`, "fail", 0));
   loadRun().then(updateTopBar);

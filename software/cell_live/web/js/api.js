@@ -10,6 +10,7 @@ export const store = {
   everConnected: false,
   serverOffsetS: 0, // server clock minus this browser's clock (same PC, so small)
   unconfirmed: [],
+  restartNeeded: "", // words from the backend when its files on disk are newer than what it runs
 };
 const TRACE_MAX = 400;
 const LATENCY_KEEP = 24;
@@ -69,6 +70,7 @@ export async function loadComponents() {
   store.serverOffsetS = body.server_time - Date.now() / 1000;
   for (const component of body.components) store.components.set(component.id, component);
   store.unconfirmed = body.unconfirmed_config || [];
+  store.restartNeeded = body.restart_needed || "";
   emit("components");
   return body;
 }
@@ -153,7 +155,9 @@ function openStream() {
     addTrace({ kind: data.fault ? "fault" : data.source ? "check" : "run", ...data });
   });
   stream.addEventListener("heartbeat", (event) => {
-    store.serverOffsetS = JSON.parse(event.data).server_time - Date.now() / 1000;
+    const beat = JSON.parse(event.data);
+    store.serverOffsetS = beat.server_time - Date.now() / 1000;
+    store.restartNeeded = beat.restart_needed || "";
     emit("tick");
   });
 }

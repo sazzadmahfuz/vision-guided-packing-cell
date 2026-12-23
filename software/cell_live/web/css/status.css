@@ -6,11 +6,11 @@
   position: relative; display: inline-block; flex: none; width: var(--size); height: var(--size); border-radius: 50%; vertical-align: -2px; }
 .lamp::before, .lamp::after { content: ""; position: absolute; box-sizing: border-box; }
 .lamp::before { inset: 0; background: var(--lamp, var(--unknown)); }
-.lamp[data-state="OK"]::before { border-radius: 50%; box-shadow: 0 0 0 1.5px var(--edge), 0 0 0 4px color-mix(in srgb, var(--lamp) 25%, transparent), 0 0 9px color-mix(in srgb, var(--lamp) 55%, transparent); }
+.lamp[data-state="OK"]::before { border-radius: 50%; box-shadow: 0 0 0 3px color-mix(in srgb, var(--lamp) 20%, transparent), 0 0 8px color-mix(in srgb, var(--lamp) 38%, transparent); }
 .lamp[data-state="WARN"]::before { clip-path: polygon(50% 0, 100% 92%, 0 92%); }
-.lamp[data-state="WARN"] { filter: var(--outline) drop-shadow(0 0 4px color-mix(in srgb, var(--lamp) 60%, transparent)); }
+.lamp[data-state="WARN"] { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--lamp) 40%, transparent)); }
 .lamp[data-state="FAIL"]::before { clip-path: polygon(14% 0, 50% 36%, 86% 0, 100% 14%, 64% 50%, 100% 86%, 86% 100%, 50% 64%, 14% 100%, 0 86%, 36% 50%, 0 14%); }
-.lamp[data-state="FAIL"] { filter: var(--outline) drop-shadow(0 0 4px color-mix(in srgb, var(--lamp) 60%, transparent)); }
+.lamp[data-state="FAIL"] { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--lamp) 40%, transparent)); }
 .lamp[data-state="UNKNOWN"]::before { background: none; border: 2px solid var(--lamp); border-radius: 50%; }
 .lamp[data-state="UNKNOWN"]::after { left: 38%; top: 38%; width: 24%; height: 24%; background: var(--lamp); border-radius: 50%; }
 .lamp[data-state="NOT_OBSERVABLE"]::before { background: none; border: 2px solid var(--lamp); border-radius: 50%; }
@@ -23,14 +23,14 @@
 @keyframes ring { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--lamp) 70%, transparent); } to { box-shadow: 0 0 0 14px transparent; } }
 .lamp.changed { animation: ring 0.9s ease-out 1; }
 
-.status { display: inline-flex; align-items: center; gap: 7px; font-weight: 800; color: var(--st, var(--unknown)); white-space: nowrap; }
+.status { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; font-size: 0.8125rem; letter-spacing: 0.03em; color: var(--st, var(--unknown)); white-space: nowrap; }
 .stale-note { color: var(--stale); font-weight: 800; font-size: 0.78rem; }
 
 /* Small chips: file or hardware, config status */
-.tag { display: inline-block; padding: 0 6px; border: 1px solid var(--line-strong); border-radius: var(--r-1); color: var(--muted); font-size: 0.72rem; font-weight: 600; line-height: 1.5; vertical-align: 1px; }
-.chip { display: inline-block; padding: 1px 8px; border-radius: var(--r-1); font-size: 0.75rem; font-weight: 800; background: var(--plate-3); color: var(--text); }
-.chip-confirm { background: var(--badge); color: var(--badge-text); }
-.chip-verified { background: color-mix(in srgb, var(--ok-lamp) 22%, var(--plate)); color: var(--ok); }
+.tag { display: inline-block; padding: 0 7px; border: 1px solid var(--line); border-radius: 999px; background: var(--plate-2); color: var(--muted); font-size: 0.72rem; font-weight: 600; line-height: 1.5; vertical-align: 1px; }
+.chip { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; background: var(--plate-3); color: var(--text); }
+.chip-confirm { background: color-mix(in srgb, var(--warn-lamp) 16%, var(--plate)); color: var(--warn); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warn-lamp) 45%, transparent); }
+.chip-verified { background: color-mix(in srgb, var(--ok-lamp) 14%, var(--plate)); color: var(--ok); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ok-lamp) 40%, transparent); }
 
 /* Bars drawn from real numbers (latency history since this page opened) */
 .spark { display: inline-flex; align-items: flex-end; gap: 1px; width: 62px; height: 16px; vertical-align: middle; }
@@ -39,3 +39,4 @@
 
 .result-ok { color: var(--ok); font-weight: 800; }
 .result-fail { color: var(--fail); font-weight: 800; }
+.result-warn { color: var(--warn); font-weight: 800; }

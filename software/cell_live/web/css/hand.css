@@ -1,0 +1,25 @@
+/* Run screen, the arms by hand: one card per arm with Home, Jog and a round pad (X and Y on the ring, Z and the tool's turn beside it). */
+.run-stack { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.hand-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(272px, 1fr)); gap: 14px 22px; margin-top: 12px; }
+.hand-arm { display: flex; flex-direction: column; gap: 9px; min-width: 0; padding: 12px 0 2px 12px; border-top: 1px solid var(--line); border-left: 3px solid var(--line-strong); }
+.hand-arm.on { border-left-color: var(--accent); }
+.hand-head { display: flex; align-items: baseline; gap: 12px; }
+.hand-head strong { font: 700 1.05rem/1.2 var(--display); }
+.hand-pad-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.hand-said { min-height: 1.3em; }
+
+/* The pad: a disc cut into four keys along its diagonals, the chosen step in its middle */
+.jog-pad { position: relative; flex: none; width: 156px; height: 156px; border-radius: 50%; overflow: hidden; background: var(--bench); border: 1px solid var(--line-strong); box-shadow: var(--shadow-1), inset 0 1px 0 var(--hi); }
+.jog-pad button { position: absolute; inset: 0; display: flex; min-height: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: linear-gradient(180deg, var(--sheen), transparent 64%), var(--plate-3); font: 700 0.9375rem/1 var(--mono); }
+.jog-pad button:hover:not(:disabled) { background: color-mix(in srgb, var(--accent-fill) 34%, var(--plate-3)); }
+.jog-pad button:active:not(:disabled) { transform: none; background: color-mix(in srgb, var(--accent-fill) 70%, var(--plate-3)); color: var(--accent-text); }
+.jog-pad button:focus-visible { outline: 0; background: color-mix(in srgb, var(--focus) 40%, var(--plate-3)); }
+.jog-pad .up { clip-path: polygon(50% 50%, 0 0, 100% 0); align-items: flex-start; justify-content: center; padding-top: 15px; }
+.jog-pad .right { clip-path: polygon(50% 50%, 100% 0, 100% 100%); align-items: center; justify-content: flex-end; padding-right: 13px; }
+.jog-pad .down { clip-path: polygon(50% 50%, 100% 100%, 0 100%); align-items: flex-end; justify-content: center; padding-bottom: 15px; }
+.jog-pad .left { clip-path: polygon(50% 50%, 0 100%, 0 0); align-items: center; justify-content: flex-start; padding-left: 13px; }
+.jog-pad::before, .jog-pad::after { content: ""; position: absolute; left: 50%; top: -25%; width: 2px; height: 150%; margin-left: -1px; background: var(--bench); transform: rotate(45deg); pointer-events: none; z-index: 2; }
+.jog-pad::after { transform: rotate(-45deg); }
+.jog-hub { position: absolute; left: 50%; top: 50%; z-index: 3; display: grid; place-items: center; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; background: var(--plate); border: 1px solid var(--line-strong); font-size: 0.8125rem; font-weight: 700; pointer-events: none; }
+.jog-side { display: flex; flex-direction: column; align-items: stretch; gap: 6px; text-align: center; }
+.jog-side button { min-width: 52px; padding: 5px 8px; font-family: var(--mono); }

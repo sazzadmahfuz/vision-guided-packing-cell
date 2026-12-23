@@ -79,7 +79,11 @@ def test_no_camera_gives_503_with_the_reason(served):
     assert served().get_json("/api/vision")[1]["state"] == "NOT_OBSERVABLE"  # a backend without a vision service
 
 
-@pytest.mark.parametrize("path", ["/api/run/arm", "/api/run/estop", "/api/config", "/api/vision/start"])
+@pytest.mark.parametrize("path", ["/api/run/arm", "/api/run/estop", "/api/config", "/api/vision/start",
+                                  # the server routes each of these as one of the paths above: the routes skip
+                                  # empty parts, and only the path of a full address is used
+                                  "/api//run/arm", "/api//config", "/api//vision/start", "api/run/arm",
+                                  "/api///run//arm/", "http://127.0.0.1/api/run/arm"])
 def test_control_requests_from_another_computer_are_refused(path):
     ctx = context(run=type("Run", (), {"arm": lambda self, b: {"armed": False}, "estop": lambda self: {"ok": True}, "active": False})(),
                   vision=FakeVisionService(), config_store=type("Store", (), {"save": lambda self, b: {"saved": False, "problems": []}})())
@@ -147,3 +151,11 @@ def test_check_result_of_a_file_component_is_labelled_file(served):
     server = served(poller=Poller([FixedCheck("calibration", CheckResult(OK, "created 2026-11-12"), kind="file")]))
     server.ctx.poller.check_now("calibration")
     assert server.get_json("/api/components")[1]["components"][0]["kind"] == "file"
+
+
+def test_the_depth_stream_answers_503_with_the_reason_for_a_usb_camera(served):
+    server = served(vision=FakeVisionService())
+    _code, summary = server.get_json("/api/vision")
+    assert summary["depth"]["available"] is False and "no depth picture" in summary["depth"]["reason"]
+    code, _headers, body = server.get("/api/depth.mjpg")
+    assert code == 503 and "no depth picture" in json.loads(body)["error"]

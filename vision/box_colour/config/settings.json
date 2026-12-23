@@ -1,0 +1,161 @@
+{
+  "camera": "usb",
+  "cameras": {
+    "usb": {
+      "camera_index": 1,
+      "frame_width": 1280,
+      "frame_height": 720,
+      "homography_file": "homography.json",
+      "colors_file": "colors.json",
+      "lock_camera": true,
+      "lock_focus": true,
+      "lock_white_balance": false,
+      "lock_exposure": false
+    },
+    "nicla": {
+      "camera_index": "http://172.20.10.3:8080",
+      "homography_file": "homography_nicla.json",
+      "colors_file": "colors_nicla.json"
+    },
+    "realsense": {
+      "camera_index": "realsense",
+      "frame_width": 1280,
+      "frame_height": 720,
+      "homography_file": "homography_realsense.json",
+      "colors_file": "colors.json",
+      "lock_camera": false,
+      "fps": 30,
+      "depth_width": 1280,
+      "depth_height": 720
+    }
+  },
+  "display_width": 960,
+  "yolo": {
+    "model": "models/best.pt",
+    "classes": [
+      "card",
+      "candy",
+      "box",
+      "lid"
+    ],
+    "conf": 0.45,
+    "imgsz": 640
+  },
+  "box_contents": {
+    "card": 1,
+    "candy": 2
+  },
+  "require_different_colors": false,
+  "robot": {
+    "ip": "192.168.1.6",
+    "origin_on_table_mm": [
+      0,
+      0
+    ],
+    "reach_radius_mm": 400,
+    "min_radius_mm": 175,
+    "home": [
+      197.6,
+      302.4,
+      189.7,
+      -36.9
+    ],
+    "travel_z": 174.1,
+    "pick_z": 62.3,
+    "place_z": 135.6,
+    "r_angle": -117.6,
+    "box_slots": [
+      [
+        349.6,
+        38.7
+      ]
+    ],
+    "vacuum_do": 1,
+    "blow_do": 2,
+    "vacuum_on_s": 0.6,
+    "vacuum_off_s": 0.3,
+    "blow_s": 0.2,
+    "box_sensor_di": null,
+    "box_sensor_on": 1,
+    "conveyor_do": null,
+    "_note": "Taught on the real robot 17 Nov with 15_robot_setup.py (new worktable and camera stand; values from Choton's 17 Nov handover, saved by Sazzad). Use 175-370 mm from the axis (alarm 32 at 399.8 mm). DO1 = suction, DO2 = blow-off, DO3 = object belt start/stop, DO4 = direction, DO16 = enable. The box belt sensor is on the UNO, not on the robot (box_sensor_di = null).",
+    "_practice": false,
+    "arm_left_code": 0,
+    "flip_x": false,
+    "flip_y": false,
+    "pick_z_by_type": {
+      "card": 62.3,
+      "candy": 71.8
+    },
+    "straighten": true,
+    "r_sign": 1,
+    "box_angle_deg": null,
+    "belt_do": null,
+    "belt_on": 0,
+    "belt_timeout_s": 60,
+    "belt_settle_s": 0.5,
+    "box_check": "camera",
+    "lid_pick_z": 86.3,
+    "lid_place_z": 105.1,
+    "belt_enable_do": null,
+    "belt_dir_do": null,
+    "belt_dir": 0,
+    "pick_press_mm": 2.0,
+    "use_measured_z": false,
+    "candy_gap_mm": 50.0,
+    "place_clear_mm": 15.0,
+    "lid_top_mm": 3.0,
+    "_note_box_places": "Placing into the box as the camera measures it (boxes of different sizes and heights): candy_gap_mm = distance between the 2 candies, but at most candy_gap_frac x the box length; place_clear_mm = drop height above what is in the box; lid_top_mm = lid top above the measured rim. Never above travel_z - 5. Tune at the lab.",
+    "_note_v2_io": "V2 cell (Rashmika, week-06 notebook, 3 Dec): M1 Pro DO1 vacuum, DO2 pressure, DO3 stop Conveyor 1 (candy belt, Belt A), DO4 stop Conveyor 2 (card belt, Belt B), DO5/DO6 their directions; Nova 2 Tool DO1 vacuum, Tool DO2 release, DO3 enable / DO4 direction / AO1 speed of the long conveyor, DI7/DI8 box sensors. The V1 belt keys belt_do / belt_enable_do / belt_dir_do (were 3 / 16 / 4) are set to null on 7 Dec: with them robot_lib switched DO16 and DO4 at start, and on the V2 wiring DO4 = 0 runs the card belt. The conveyors are switched by the console.",
+    "candy_gap_frac": 0.4,
+    "candies_in_box_mm": 15.0
+  },
+  "nova": {
+    "ip": "192.168.1.5",
+    "feedback_port": 30004,
+    "_note": "Read only (tool position for 21_realsense_calibrate.py --robot nova). 192.168.1.5 since 3 Dec (Rashmika set it; M1 Pro is 192.168.1.6, both on one switch), the same as nova.ip in Sazzad's live_config.json. The laptop needs an address 192.168.1.x."
+  },
+  "box_types": {
+    "green": {
+      "m1": {
+        "rim_z": null,
+        "inside_z": null
+      },
+      "nova": {
+        "rim_z": null,
+        "inside_z": null
+      }
+    },
+    "blue": {
+      "m1": {
+        "rim_z": null,
+        "inside_z": null
+      },
+      "nova": {
+        "rim_z": null,
+        "inside_z": null
+      }
+    },
+    "pink": {
+      "m1": {
+        "rim_z": null,
+        "inside_z": null
+      },
+      "nova": {
+        "rim_z": null,
+        "inside_z": null
+      }
+    },
+    "red": {
+      "m1": {
+        "rim_z": null,
+        "inside_z": null
+      },
+      "nova": {
+        "rim_z": null,
+        "inside_z": null
+      }
+    },
+    "_note": "PLAN B, used only when the depth fails for a box: heights (robot Z, mm) per box colour and robot, taught with keys b (cup on the rim) and i (cup on the inside floor of the empty box) in 21_realsense_calibrate.py. Box colour comes from the box's edge ring (yolo_lib.box_color)."
+  }
+}

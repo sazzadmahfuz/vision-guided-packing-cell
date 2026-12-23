@@ -5,3 +5,17 @@ __pycache__/
 desktop.ini
 .vscode/
 .idea/
+
+# CrossPoint build (software/installer/build.py)
+software/installer/.venv/
+software/installer/build/
+software/installer/dist/
+
+# Written by the console and the simulator at run time
+testing/live_runs/
+testing/pause_pictures/
+testing/step_pictures/
+testing/depth_snapshots/
+testing/mark_pictures/
+testing/desktop_logs/
+testing/sim_runs/

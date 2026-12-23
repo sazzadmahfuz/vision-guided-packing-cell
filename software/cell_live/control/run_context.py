@@ -44,6 +44,7 @@ class BoxState:
     objects: list[dict[str, Any]] = field(default_factory=list)  # from the last LOOK
     gone: list[dict[str, Any]] = field(default_factory=list)  # picked since the last LOOK
     lid: str = "not done"
+    box_at: dict[str, Any] = field(default_factory=dict)  # V2 arm steps: robot -> where this box was last found for it
     refeeds: int = 0  # object belt restarts in a row that brought nothing to pick
     box_angle_deg: float | None = None  # direction of the OPEN box's long side (robot X/Y), kept for every turn (turn.py)
 

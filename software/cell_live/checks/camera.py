@@ -32,8 +32,12 @@ class CameraCheck:
     name = "USB camera"
 
     def __init__(self, index: int | None, width_px: int, height_px: int, sample_frames: int, interval_s: float,
-                 cv2_loader: Callable[[], Any] = load_cv2, session_provider: Callable[[], Any] | None = None) -> None:
+                 cv2_loader: Callable[[], Any] = load_cv2, session_provider: Callable[[], Any] | None = None,
+                 kind: str = "usb") -> None:
         self.session_provider = session_provider  # the vision session holds the camera during a run
+        self.kind = kind  # camera.kind: a RealSense is not opened by this check (it is not an OpenCV index)
+        if kind == "realsense":
+            self.name = "RealSense D435 camera"
         self.index = index
         self.width_px = width_px
         self.height_px = height_px
@@ -45,6 +49,9 @@ class CameraCheck:
         session = self.session_provider() if self.session_provider is not None else None
         if session is not None:
             return self._from_session(session.status())
+        if self.kind == "realsense":
+            return CheckResult(NOT_OBSERVABLE, "camera.kind is realsense: the D435 is opened by the vision session only. "
+                                               "Open Vision and press Start camera")
         if self.index is None:
             return CheckResult(NOT_OBSERVABLE, "camera.index is not set (CONFIRM). Run: python -m cell_live find-camera")
         try:

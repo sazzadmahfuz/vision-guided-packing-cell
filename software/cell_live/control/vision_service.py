@@ -16,7 +16,8 @@ import time
 from typing import Any, Callable
 
 from .arm_reach import arm_reach_from
-from ..adapters.choton import read_json
+from ..adapters.choton import read_json, with_console_model
+from ..adapters.realsense_source import source_factory
 from .belts import box_nearest_the_slot, box_off_the_slot
 from .camera_view import describe as describe_view_correction
 from .camera_view import view_correction
@@ -24,7 +25,8 @@ from .detections import effective_pick_area
 from .feed import FeedWatch
 from .gate import NOT_FOR_A_RUN
 from .lid import LidRule, choose_lid
-from .overlay import draw_box_slot, draw_calibration_marks, draw_feed_guides, pick_area
+from ..v2_cell import is_v2, pick_zones
+from .overlay import draw_box_slot, draw_calibration_marks, draw_feed_guides, draw_pick_zones, pick_area
 from .run_context import mark_reach_objects
 from .vision_session import VisionSession, VisionUnavailable
 
@@ -95,7 +97,7 @@ class VisionService:
     def camera_reason(self) -> str:
         """Why there is no camera session, or '' if the camera index allows one."""
         entry = self.config.entry("camera", "index")
-        if entry["value"] is None or entry["status"] in NOT_FOR_A_RUN:
+        if source_factory(self.config) is None and (entry["value"] is None or entry["status"] in NOT_FOR_A_RUN):
             return f"camera.index is not set ({entry['status']}): set it in Settings"
         return ""
 
@@ -121,7 +123,8 @@ class VisionService:
                 self.session.stop()
             try:
                 self.choton = choton or self.load_choton(self.config.path_value("choton", "folder"))
-                self.settings = copy.deepcopy(settings or self.choton.vision_lib.load_settings())
+                self.settings = with_console_model(copy.deepcopy(settings or self.choton.vision_lib.load_settings()),
+                                                   self.config.path_value("vision", "model_path"), self.config.value("vision", "conf_limit"))
                 session = self.make_vision(self.choton, self.settings, self.config.value("camera", "index"),
                                            float(self.config.value("control", "camera_frame_max_age_s")))
                 session.top_edge_usable = bool(self._value("top_edge_objects_usable", False))
@@ -129,6 +132,9 @@ class VisionService:
                 session.bottom_edge_usable = bool(self._value("bottom_edge_box_and_lid_usable", False))
                 session.lid_size_mm = self._value("lid_apparent_size_mm", None)
                 session.view_correction = view_correction(*self._view_correction_facts())
+                session.use_2d_calibration = not is_v2(self.config)
+                if source_factory(self.config) is not None:  # camera.kind = realsense
+                    session.make_source = source_factory(self.config)
                 session.start()
                 self.session, self.error = session, ""  # before starting clears: the check never sees no session
             except (VisionUnavailable, RuntimeError, OSError) as error:  # ChotonCodeUnavailable is a RuntimeError
@@ -188,7 +194,7 @@ class VisionService:
             return {"state": "FAIL", "reason": status.get("camera_error") or "camera stopped", "counts": {}, "usable": {},
                     "detections": [], "ready": False, "camera": status}
         objects = [dict(o) for o in (latest[1] if latest else [])]
-        mark_reach_objects(objects, self.config.value("control", "reach_min_mm"), self.config.value("control", "reach_max_mm"), self.arm)
+        self._mark_reach(objects)
         usable = [o for o in objects if not o.get("edge") and o.get("reachable", True)]
         counts = {kind: sum(1 for o in objects if o.get("type") == kind and not o.get("edge")) for kind in KINDS}
         usable_counts = {kind: sum(1 for o in usable if o.get("type") == kind) for kind in ("card", "candy")}
@@ -239,6 +245,12 @@ class VisionService:
         self._feed_decision = {"stop": decision.stop, "reason": decision.reason, "counts": decision.counts,
                                "stop_y_mm": self._feed.stop_y_mm}
 
+    def _mark_reach(self, objects: list[dict[str, Any]]) -> None:
+        """Our reach on the V1 cell's detections. On the V2 cell no object has a robot position yet, so none is
+        marked out of reach: the picture would draw every box grey."""
+        if not is_v2(self.config):
+            mark_reach_objects(objects, self.config.value("control", "reach_min_mm"), self.config.value("control", "reach_max_mm"), self.arm)
+
     def jpeg(self) -> bytes | None:
         """The newest frame with Choton's overlay (our 375 mm reach circle), as JPEG; None without a camera."""
         if self.session is None or not self.session.status().get("running"):
@@ -248,7 +260,7 @@ class VisionService:
             return None
         latest = getattr(self.session, "latest", None)
         objects = [dict(o) for o in (latest[1] if latest else [])]
-        mark_reach_objects(objects, self.config.value("control", "reach_min_mm"), self.config.value("control", "reach_max_mm"), self.arm)
+        self._mark_reach(objects)
         overlay_settings = copy.deepcopy(self.settings or {})
         overlay_settings.setdefault("robot", {})["reach_radius_mm"] = self.config.value("control", "reach_max_mm")
         try:
@@ -260,6 +272,7 @@ class VisionService:
                 draw_feed_guides(cv2, picture, to_pixel, area, self.config.value("control", "feed_stop_y_mm"))
                 draw_box_slot(cv2, picture, to_pixel, ((self.settings or {}).get("robot", {}).get("box_slots") or [None])[0])
                 draw_calibration_marks(cv2, picture, to_pixel, self._calibration_marks())
+            draw_pick_zones(cv2, picture, pick_zones(self.config))  # nothing on the V1 cell
             ok, encoded = cv2.imencode(".jpg", picture)
         except Exception as error:  # drawing must never break the stream
             self.error = f"overlay failed: {error}"

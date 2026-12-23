@@ -1,0 +1,118 @@
+/* The frame of CrossPoint: the side bar (name and screens), the header (connection, run, SOFTWARE STOP) and the lamp
+   rail on the right edge. The side bar keeps its ink in both themes; header and rail follow the theme. */
+:root[data-side="closed"] { --side-w: 64px; }
+@media (max-width: 1399px) { :root:not([data-side="open"]) { --side-w: 64px; } }
+body { padding: var(--topbar-h) var(--rail-w) 0 var(--side-w); transition: padding-left 0.22s var(--ease); }
+
+.sidebar {
+  position: fixed; top: 0; bottom: 0; left: 0; z-index: 45; width: var(--side-w); box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden;
+  background: linear-gradient(180deg, var(--frame-2), var(--frame) 240px); border-right: 1px solid var(--frame-line); color: var(--frame-text);
+  container: side / inline-size; transition: width 0.22s var(--ease);
+}
+.brand { flex: none; display: flex; align-items: center; gap: 12px; height: var(--topbar-h); padding: 0 17px; box-sizing: border-box; border-bottom: 1px solid var(--frame-line); }
+.brand-mark { flex: none; width: 30px; height: 30px; }
+.brand-words { min-width: 0; }
+.brand-name { font: 700 1.2rem/1.1 var(--display); letter-spacing: -0.02em; white-space: nowrap; }
+.brand-name b { font-weight: inherit; color: var(--brand); }
+.brand-sub { margin-top: 2px; color: var(--frame-muted); font-size: 0.7rem; white-space: nowrap; }
+
+.nav { flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 6px 10px 10px; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.nav-group { padding: 14px 10px 6px; color: var(--stale-on-ink); font-size: 0.68rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; }
+.nav a, .side-key {
+  position: relative; flex: none; display: flex; align-items: center; gap: 12px; height: 38px; min-height: 0; padding: 0 10px; box-sizing: border-box; width: 100%;
+  background: transparent; border: 0; border-radius: var(--r-2); box-shadow: none; color: var(--frame-muted); font-weight: 600; text-align: left; text-decoration: none;
+  white-space: nowrap; cursor: pointer; transition: background-color 0.16s var(--ease), color 0.16s var(--ease);
+}
+.nav a::before, .side-key::before {
+  content: ""; flex: none; width: 20px; height: 20px; background: currentColor; transition: background-color 0.16s var(--ease);
+  -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat;
+}
+.nav a::after {
+  content: ""; position: absolute; left: -10px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0;
+  background: linear-gradient(var(--azure), var(--cyan)); transform: scaleY(0); transition: transform 0.22s var(--ease);
+}
+.nav a:hover, .side-key:hover:not(:disabled) { background-color: color-mix(in srgb, var(--frame-text) 7%, transparent); color: var(--frame-text); }
+.nav a.active { background: color-mix(in srgb, var(--accent-fill) 20%, transparent); color: var(--frame-text); }
+.nav a.active::before { background: var(--cyan); }
+.nav a.active::after { transform: scaleY(1); }
+.side-key:active:not(:disabled) { transform: none; }
+.nav a[data-route="overview"] { --icon: url("/web/assets/icons/overview.svg"); }
+.nav a[data-route="show"] { --icon: url("/web/assets/icons/show.svg"); }
+.nav a[data-route="cell"] { --icon: url("/web/assets/icons/cell.svg"); }
+.nav a[data-route="run"] { --icon: url("/web/assets/icons/run.svg"); }
+.nav a[data-route="vision"] { --icon: url("/web/assets/icons/vision.svg"); }
+.nav a[data-route="calibration"] { --icon: url("/web/assets/icons/calibration.svg"); }
+.nav a[data-route="logs"] { --icon: url("/web/assets/icons/logs.svg"); }
+.nav a[data-route="settings"] { --icon: url("/web/assets/icons/settings.svg"); }
+.nav a[data-route="help"] { --icon: url("/web/assets/icons/help.svg"); }
+.side-key[data-icon="theme"] { --icon: url("/web/assets/icons/theme.svg"); }
+.side-key[data-icon="viewer"] { --icon: url("/web/assets/icons/viewer.svg"); }
+.side-key[data-icon="second"] { --icon: url("/web/assets/icons/second.svg"); }
+.side-key[data-icon="side"] { --icon: url("/web/assets/icons/side.svg"); }
+
+.side-foot { flex: none; display: flex; flex-direction: column; gap: 2px; padding: 10px; border-top: 1px solid var(--frame-line); }
+.side-key { height: 34px; font-size: 0.875rem; }
+body.viewer #viewer { color: var(--badge); }
+.side-version { padding: 8px 10px 2px; color: var(--stale-on-ink); font-size: 0.68rem; line-height: 1.4; }
+.side-version:empty { display: none; }
+
+/* Narrow side bar: the pictures alone; each name is in the tooltip of its picture */
+@container side (max-width: 120px) {
+  .brand { justify-content: center; padding: 0; }
+  .brand-words, .side-version { display: none; }
+  .nav-group { height: 1px; margin: 9px 8px; padding: 0; background: var(--frame-line); font-size: 0; }
+  .nav-group:first-child { visibility: hidden; margin: 2px 8px; }
+  .nav a, .side-key { justify-content: center; gap: 0; padding: 0; font-size: 0; }
+}
+
+.topbar {
+  position: fixed; top: 0; left: var(--side-w); right: 0; z-index: 40; height: var(--topbar-h); box-sizing: border-box;
+  display: flex; align-items: center; gap: 10px; padding: 0 12px 0 28px;
+  background: var(--glass); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
+  border-bottom: 1px solid var(--line); transition: left 0.22s var(--ease);
+}
+.topbar > * { flex-shrink: 0; }
+.topbar-gap { flex: 1; }
+.badge-hardware {
+  padding: 3px 10px; border-radius: 999px; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.1em;
+  background: color-mix(in srgb, var(--badge) 12%, transparent); color: var(--badge); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--badge) 38%, transparent);
+}
+.conn, .cycle-pill {
+  display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; font-size: 0.8125rem; font-weight: 600; white-space: nowrap;
+  background: var(--plate-2); border: 1px solid var(--line); border-radius: 999px; transition: border-color 0.2s var(--ease), color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+.conn.down { border-color: var(--fail); color: var(--fail); }
+.cycle-pill { display: block; max-width: 34ch; overflow: hidden; text-overflow: ellipsis; }
+.cycle-pill.live { border-color: color-mix(in srgb, var(--cyan) 70%, var(--line)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--cyan) 13%, transparent); }
+.cycle-pill.st-FAIL { border-color: var(--fail); color: var(--fail); }
+.clock { margin-right: 4px; color: var(--muted); font-size: 0.8125rem; }
+.stop {
+  display: flex; flex-direction: column; align-items: stretch; width: 204px; height: 42px; min-height: 0; padding: 0; overflow: hidden; text-align: center;
+  background: linear-gradient(180deg, var(--stop-hover), var(--stop)); border: 1px solid var(--stop-edge); border-radius: var(--r-2); color: var(--stop-text);
+  box-shadow: inset 0 1px 0 var(--hi), var(--shadow-1), 0 8px 20px -10px var(--stop);
+}
+.stop:hover:not(:disabled) { background: var(--stop-hover); border-color: var(--stop-text); }
+.stop-word { font: 700 0.95rem/1 var(--display); letter-spacing: 0.1em; padding: 7px 8px 3px; }
+.stop-note { margin-top: auto; padding: 1px 6px 2px; background: color-mix(in srgb, var(--ink) 34%, transparent); font-size: 0.66rem; font-weight: 600; letter-spacing: 0.02em; }
+@media (max-width: 1240px) {
+  .topbar { gap: 7px; padding-left: 16px; }
+  .cycle-pill { max-width: 20ch; }
+  .clock { display: none; }
+}
+
+/* Lamp rail: one lamp per component, always in view. The name and state appear beside a lamp on hover or focus */
+.rail {
+  position: fixed; top: var(--topbar-h); bottom: 0; right: 0; z-index: 35; width: var(--rail-w); box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 10px 0; background: var(--plate); border-left: 1px solid var(--line);
+}
+.rail button { position: relative; width: 36px; min-height: 30px; padding: 0; background: transparent; border: 0; border-radius: var(--r-2); box-shadow: none; }
+.rail button:hover:not(:disabled) { background: var(--plate-3); }
+.rail button:active:not(:disabled) { transform: none; }
+.rail .lamp.big { --size: 16px; }
+.rail button::after {
+  content: attr(data-label); position: absolute; right: calc(100% + 10px); top: 50%; z-index: 5; transform: translate(6px, -50%); white-space: nowrap;
+  padding: 5px 11px; border-radius: var(--r-1); background: var(--plate-3); border: 1px solid var(--line-strong); box-shadow: var(--shadow-pop); color: var(--text);
+  font-size: 0.8125rem; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.14s var(--ease), transform 0.14s var(--ease);
+}
+.rail button:hover::after, .rail button:focus-visible::after { opacity: 1; transform: translate(0, -50%); }
+.rail hr { width: 22px; margin: 6px 0; border: 0; border-top: 1px solid var(--line); }

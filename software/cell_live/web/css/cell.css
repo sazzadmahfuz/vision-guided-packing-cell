@@ -1,0 +1,109 @@
+/* Cell screen (#/cell: js/cell.js, js/cell_draw.js, js/cell_player.js): the head row, the picture of the cell
+   on the dark ink plate (like the cell map) with the device lines beside it, and the player under it. The
+   screen fits 1280 x 720 above the closed trace bar. Colours are theme variables only. The picture is SVG in
+   mm; --u (mm per screen px, set by cell_draw.js) keeps texts the same size on the screen at any scale.
+   This file and theme.css are all the stand-alone page gets, so the lamp shapes of the picture are here. */
+body[data-screen="cell"] .screen-host { padding: 10px 22px 0; }
+.cell { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px; height: calc(100vh - var(--topbar-h) - 62px); min-height: 420px; }
+.cell-head { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.cell-head > * { flex: none; }
+.cell-head .cell-state { display: flex; flex: 0 1 auto; align-items: center; gap: 12px; min-width: 0; }
+.cell-word { min-width: 0; overflow: hidden; font-size: clamp(1.6rem, 4.4vh, 2.4rem); line-height: 1.1; color: var(--st); white-space: nowrap; text-overflow: ellipsis; }
+.cell-boxes { font-size: 1.1rem; font-weight: 700; white-space: nowrap; }
+.cell-head .cell-source { flex: 1 1 0; min-width: 10ch; max-width: max-content; margin-right: auto; padding: 2px 10px; overflow: hidden; border: 2px solid var(--text); border-radius: var(--r-1); font-weight: 800; white-space: nowrap; text-overflow: ellipsis; }
+.cell-head .segments { margin-left: auto; }
+.cell-head select { max-width: 220px; }
+.cell-main { display: grid; grid-template-columns: minmax(0, 1fr) clamp(270px, 25%, 380px); gap: 12px; min-height: 0; }
+.cell-view { display: grid; min-width: 0; min-height: 0; }
+.cell-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; border-radius: var(--r-2); text-align: center; font-size: 1.1rem; }
+.cell-side { min-height: 0; overflow-y: auto; }
+.cell-devices { display: flex; flex-direction: column; gap: 6px; margin: 0 0 8px; padding: 0; list-style: none; }
+.cell-dev { padding: 5px 10px 6px; background: var(--plate); border: 1px solid var(--line); border-left: 5px solid var(--st, var(--unknown)); border-radius: var(--r-2); }
+.cell-dev.unmeasured { border-left-style: dashed; } /* as in the picture: its place in the layout is not measured */
+.cell-dev-head { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 8px; }
+.cell-dev-head .status { margin-left: auto; font-size: 0.8125rem; }
+.cell-dev p { margin: 1px 0 0; color: var(--muted); font-size: 0.8125rem; line-height: 1.3; overflow-wrap: anywhere; }
+.cell-dev p:first-of-type { color: var(--text); font-weight: 600; }
+.cell-key { flex: none; width: 22px; height: 8px; border: 3px solid var(--ink); border-radius: 3px; background: var(--m1pro); }
+.cell-key.r1 { background: var(--nova2); }
+.cell-notes p { margin: 0 0 4px; overflow-wrap: anywhere; }
+
+/* The player (replay only) */
+.cell-player { display: flex; align-items: center; gap: 12px; }
+.cell-player button { min-width: 76px; }
+.cell-player input[type="range"] { flex: 1; min-width: 120px; padding: 0; border: 0; accent-color: var(--accent-fill); }
+.cell-time { min-width: 13ch; text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 700; }
+
+/* The stage: the label of the source across the top, the pause or fault reason, the picture, the legend */
+.cell-stage { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; border: 1px solid var(--ink-line); border-radius: var(--r-2); font: 600 0.8125rem/1.3 var(--sans); }
+.cell-banner { padding: 3px 12px; background: var(--badge); color: var(--badge-text); font-weight: 800; letter-spacing: 0.02em; }
+.cell-stage[data-kind="live"] .cell-banner { background: var(--ink-node); color: var(--ink-text); border-bottom: 1px solid var(--ink-line); }
+.cell-alert { display: flex; align-items: center; gap: 8px; padding: 3px 12px; border-bottom: 2px solid var(--st); color: var(--st); font-size: 0.9375rem; font-weight: 800; }
+.cell-legend { display: flex; align-items: center; gap: 18px; padding: 3px 12px; border-top: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.cell-legend > * { flex: none; }
+.cell-legend .cell-frame { flex: 0 1 auto; min-width: 0; margin-left: auto; overflow: hidden; text-overflow: ellipsis; }
+.cell-scale-row { display: inline-flex; align-items: center; gap: 8px; color: var(--text); }
+.cell-scale { box-sizing: border-box; height: 8px; border: solid var(--text); border-width: 0 2px 2px; }
+.cell-draft { display: inline-flex; align-items: center; gap: 6px; color: var(--st); font-weight: 800; }
+.cell-lamp { flex: none; width: 1.15em; height: 1.15em; }
+.cell-svg { display: block; flex: 1 1 auto; width: 100%; min-height: 0; }
+.cell-svg * { vector-effect: non-scaling-stroke; }
+.cell-svg text { fill: var(--text); stroke: var(--ink); stroke-width: 3px; stroke-linejoin: round; stroke-dasharray: none; paint-order: stroke; font: 600 calc(var(--u, 1) * 12.5px) var(--sans); }
+.cell-svg text.name { font-size: calc(var(--u, 1) * 14.5px); font-weight: 800; }
+.cell-svg text.zone-name { fill: var(--muted); font-size: calc(var(--u, 1) * 11.5px); }
+.cell-svg text.mid { text-anchor: middle; }
+.cell-svg text.end { text-anchor: end; }
+.cell-svg text.tag { dominant-baseline: central; stroke-width: 2px; stroke: var(--plate); }
+.cell-svg text.tag.above { dominant-baseline: auto; stroke: var(--ink); stroke-width: 3px; font-size: calc(var(--u, 1) * 11.5px); }
+.cell-svg .grid { stroke: var(--line); stroke-width: 1px; opacity: 0.5; }
+.cell-svg .grid.zero { opacity: 1; }
+.cell-svg .unmeasured { stroke-dasharray: 7px 5px; }
+
+/* Belts: the marks show the flow; they run only while the scene says running (class run, set by cell_draw.js) */
+.cell-svg .belt { fill: color-mix(in srgb, var(--belt) 45%, var(--belt-mark)); stroke: color-mix(in srgb, var(--belt-mark) 55%, var(--text)); stroke-width: 2px; }
+.cell-svg .belt-clip { overflow: hidden; }
+.belt-marks polyline { fill: none; stroke: color-mix(in srgb, var(--belt-mark) 62%, var(--text)); stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes cell-belt-run { to { transform: translate(var(--run-x), var(--run-y)); } }
+.belt-marks.run { animation: cell-belt-run 1.2s linear infinite; } /* SETTING: display only, not the speed of the belt */
+.belt-marks.run polyline { stroke: var(--text); }
+.cell-svg .flow { fill: none; stroke: var(--text); stroke-width: 2.5px; stroke-linecap: round; stroke-linejoin: round; }
+.cell-svg .zone, .cell-svg .camera { fill: none; stroke: var(--muted); stroke-width: 1.5px; }
+.cell-svg .camera { stroke-width: 1px; }
+.cell-svg .zone.stop { stroke: var(--text); stroke-width: 3px; }
+.cell-svg .sensor { fill: var(--ink); stroke: var(--text); stroke-width: 2px; }
+.cell-svg .sensor.on { fill: var(--cyan); }
+.cell-svg .sensor.unmeasured { stroke-dasharray: 3px 2px; }
+
+/* Box, lid and objects: light outlines; the colour of an object is a word in its label */
+.cell-svg .item { fill: var(--plate); stroke: var(--text); stroke-width: 2px; stroke-linejoin: round; }
+.cell-svg .wall { fill: none; stroke: var(--muted); stroke-width: 1px; }
+.cell-svg .inside, .cell-svg .held { fill: var(--text); }
+.cell-svg .lid-mark { stroke: var(--text); stroke-width: 1.5px; }
+.cell-svg .unusable .item { fill: none; stroke: var(--muted); } /* hollow, with the words "not usable" under it */
+.cell-svg .unusable text.tag { fill: var(--muted); stroke: var(--ink); }
+
+/* Robots: one colour each (theme tokens) and the name beside the base; old data is grey */
+.cell-svg .robot { --robot: var(--m1pro); }
+.cell-svg .robot.r1 { --robot: var(--nova2); }
+.cell-svg .robot.old { --robot: var(--stale); }
+.cell-svg .reach { fill: none; stroke: var(--robot); stroke-width: 1.5px; opacity: 0.55; }
+.cell-svg .link { stroke: var(--robot); stroke-width: calc(var(--k, 1) * 9px); stroke-linecap: round; }
+.cell-svg .link.fore { stroke-width: calc(var(--k, 1) * 6px); }
+.cell-svg .joint, .cell-svg .tool { fill: var(--ink); stroke: var(--robot); stroke-width: 2.5px; stroke-dasharray: none; }
+.cell-svg .joint.hint { stroke-width: 2px; stroke-dasharray: 2px 2px; } /* a joint is there, its place is not known */
+.cell-svg .base { fill: var(--plate); stroke: var(--robot); stroke-width: 3px; }
+.cell-svg .tool.on { fill: var(--robot); }
+.cell-svg .target { stroke: var(--text); stroke-width: 2px; stroke-dasharray: none; }
+.cell-svg .robot text.name { fill: var(--robot); }
+
+/* Lamp shapes (as in status.css) and the pause or fault ring */
+.lamp-shape * { fill: var(--lamp, var(--unknown)); stroke: none; stroke-dasharray: none; vector-effect: non-scaling-stroke; }
+.lamp-shape line { stroke: var(--lamp, var(--unknown)); stroke-width: 2.5px; stroke-linecap: round; }
+.lamp-shape .open { fill: none; stroke: var(--lamp, var(--unknown)); stroke-width: 2px; }
+.lamp-shape .dashed { stroke-dasharray: 2.5px 2px; }
+.alert-ring > circle, .alert-ring > rect { fill: none; stroke: var(--lamp); stroke-width: 4px; stroke-dasharray: none; }
+.cell-svg .alert-ring text { fill: var(--st); font-weight: 800; }
+
+@media (prefers-reduced-motion: reduce) {
+  .belt-marks.run { animation: none; }
+}

@@ -5,7 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from cell_live.api_routes import RUN_ACTIONS
+from cell_live import calibration_routes
+from cell_live.api_routes import RUN_ACTIONS, V2_BELT_ACTIONS, V2_HAND, V2_HAND_PRESS, V2_HAND_START, V2_LONG_RUN, V2_LONG_STOP, V2_OUTPUT_TEST
 
 WEB = Path(__file__).resolve().parents[1] / "web"
 SERVED = sorted(path for path in WEB.rglob("*") if path.suffix in (".html", ".js", ".css"))
@@ -14,7 +15,7 @@ ALL_TEXT = {path.relative_to(WEB).as_posix(): path.read_text(encoding="utf-8") f
 
 def test_the_console_files_exist():
     names = set(ALL_TEXT)
-    for screen in ("overview", "run", "vision", "logs", "settings", "help", "show", "drawer", "trace"):
+    for screen in ("overview", "run", "vision", "logs", "settings", "help", "show", "cell", "calibration", "drawer", "trace"):
         assert f"js/{screen}.js" in names
     assert {"index.html", "css/theme.css", "css/layout.css", "js/api.js", "js/app.js", "js/ui.js"} <= names
 
@@ -64,11 +65,11 @@ def test_hardware_badge_and_software_stop_warning_are_always_on_the_page():
     assert "body.viewer [data-operator]" in ALL_TEXT["css/layout.css"]
 
 
-def test_viewer_mode_locks_run_and_settings():
+def test_viewer_mode_locks_run_settings_and_calibration():
     app = ALL_TEXT["js/app.js"]
-    assert re.search(r"OPERATOR_SCREENS\s*=\s*\[\"run\", \"settings\"\]", app)
-    assert 'data-route="run" data-operator' in ALL_TEXT["index.html"]
-    assert 'data-route="settings" data-operator' in ALL_TEXT["index.html"]
+    assert re.search(r"OPERATOR_SCREENS\s*=\s*\[\"run\", \"settings\", \"calibration\"\]", app)
+    for screen in ("run", "settings", "calibration"):  # each of them can switch something on the cell
+        assert f'data-route="{screen}" data-operator' in ALL_TEXT["index.html"]
 
 
 def test_only_api_js_talks_to_the_backend():
@@ -79,19 +80,22 @@ def test_only_api_js_talks_to_the_backend():
 
 def test_every_backend_path_the_console_uses_exists():
     known = {"/api/components", "/api/run", "/api/vision", "/api/vision/start", "/api/logs", "/api/config",
-             "/api/ports", "/api/stream", "/api/camera.mjpg"}
+             "/api/ports", "/api/stream", "/api/camera.mjpg", "/api/depth.mjpg", "/api/depth/snapshot", "/api/cell",
+             calibration_routes.BASE, calibration_routes.PICTURE_PATH}
     used = set()
     for text in ALL_TEXT.values():
         used.update(re.findall(r"[\"`](/api/[A-Za-z0-9_./-]*)", text))
     for path in used:
         if path.startswith("/api/run/"):
-            assert path.removeprefix("/api/run/") in RUN_ACTIONS or path == "/api/run/", path
-        elif path.startswith(("/api/components/", "/api/logs/")):
+            assert path.removeprefix("/api/run/") in (*RUN_ACTIONS, *V2_BELT_ACTIONS, V2_OUTPUT_TEST, V2_LONG_STOP, V2_LONG_RUN, V2_HAND, V2_HAND_START, V2_HAND_PRESS) or path == "/api/run/", path
+        elif path.startswith(("/api/components/", "/api/logs/", "/api/cell/replay/")):
             continue  # an id or a file name follows
         else:
             assert path in known, path
     actions = set(re.findall(r"\bact\(\"([a-z-]+)\"", ALL_TEXT["js/run.js"]))  # the run control buttons
     assert actions == {"pause", "resume", "skip", "abort", "clear-alarm", "belt-stop"} and actions <= set(RUN_ACTIONS), actions
+    pressed = set(re.findall(r'\b(?:act|ask|sure)\("([a-z]+)"', ALL_TEXT["js/calibration.js"] + ALL_TEXT["js/calibration_drive.js"]))  # the Calibration screen's presses
+    assert pressed == set(calibration_routes.ACTIONS), pressed ^ set(calibration_routes.ACTIONS)
 
 
 def test_the_page_notices_a_silent_backend_after_two_missed_heartbeats():
