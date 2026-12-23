@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- I/O wiring of the packing cell. Hand-written SVG: this file is its own editable source.
-     Channels and levels: software/cell_live/live_config.json (measured at the cell, 3 and 14 Dec 2026).
+     Channels and levels: software/cell_live/live_config.json.
      Belt unit: after the team's wiring diagram, hardware/images/belt_unit_wiring.png.
-     Long conveyor interface: the team's lab notes of 25 to 27 Nov 2026 (no wiring diagram of that board exists). -->
+     Long conveyor interface: the team's lab notes. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="790" viewBox="0 0 1120 790"
      font-family="Helvetica, Arial, sans-serif" role="img" aria-labelledby="title desc">
   <title id="title">I/O wiring of the packing cell</title>
@@ -36,7 +36,7 @@
 
   <rect x="0" y="0" width="1120" height="790" fill="#fff"/>
   <text x="20" y="28" font-size="16" font-weight="bold" fill="#1a1a1a">I/O wiring</text>
-  <text class="info" x="20" y="46">Signals between the robot controllers and the field devices. Levels as measured at the cell.</text>
+  <text class="info" x="20" y="46">Signals between the robot controllers and the field devices.</text>
 
   <!-- ===================== Nova 2 ===================== -->
   <text class="head" x="20" y="80">DOBOT NOVA 2 · SUCTION CUP, LONG CONVEYOR, BOX SENSORS</text>
@@ -76,7 +76,7 @@
   <path class="signal" d="M212,270 H328" marker-end="url(#sig)"/>
   <text class="lvl" x="226" y="215">run, 1 = runs</text>
   <text class="lvl" x="226" y="240">direction, 1 = forward</text>
-  <text class="lvl" x="226" y="265">speed, 1 V (0–5 V)</text>
+  <text class="lvl" x="226" y="265">speed</text>
 
   <rect class="dev" x="600" y="205" width="200" height="80" rx="3"/>
   <text class="name" x="612" y="225">Long conveyor controller</text>
@@ -100,8 +100,6 @@
   <path class="signal" d="M828,339 H213" marker-end="url(#sig)"/>
   <text class="lvl" x="226" y="299">1 = box present</text>
   <text class="lvl" x="226" y="334">1 = box present</text>
-
-  <text class="plbl" x="330" y="374">Signal interface from the team's lab notes of 25 to 27 Nov 2026. No wiring diagram of this board exists, so its inner paths are not drawn.</text>
 
   <!-- ===================== M1 Pro ===================== -->
   <line x1="20" y1="382" x2="1100" y2="382" stroke="#e2e2e2" stroke-width="1"/>
